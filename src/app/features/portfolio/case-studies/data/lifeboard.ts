@@ -652,7 +652,7 @@ export const LIFEBOARD: CaseStudy = {
   openQuestions: [],
 
   seo: {
-    title: 'LifeBoard — case study',
+    title: 'LifeBoard: NestJS API and Angular PWA case study',
     description:
       'How LifeBoard, a scrapbook for your days built with Angular 21 and NestJS, keeps a ' +
       'canvas instant without losing an edit, and seals what people write with their own key.',

@@ -501,7 +501,7 @@ export const FLIPTOEFACE: CaseStudy = {
   openQuestions: [],
 
   seo: {
-    title: 'FliptoeFace — case study',
+    title: 'FliptoeFace: React Native face effects case study',
     description:
       'A React Native SDK for real-time face effects: MediaPipe tracking, a single-draw OpenGL ' +
       'warp locked to the camera frame, recording, and effects inside WebRTC calls.',

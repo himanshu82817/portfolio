@@ -27,11 +27,10 @@ Node is pinned in `.nvmrc` (20.19.0). Run `nvm use` before installing.
 
 ## Before you deploy — two things to set
 
-The production origin, `https://himanshusehlangia.dev`, is written in four places:
+The production origin, `https://himanshusehlangia.dev`, is written in three places:
 `siteUrl` in [`src/app/core/site.config.ts`](src/app/core/site.config.ts),
-`src/index.html` (canonical + `og:*` + JSON-LD), `public/robots.txt` and
-`public/sitemap.xml` — change all four together. Canonical URLs *inside* the running
-app are derived from `window.location.origin`, so only the static tags carry it.
+`src/index.html` (`og:image` + JSON-LD) and `public/robots.txt` — change all three
+together. Canonical URLs and `sitemap.xml` are generated from `siteUrl`.
 
 1. **Your résumé.** `public/resume.pdf` is what the Résumé button downloads; replace the
    file to update it. If `resumeUrl` in `site.config.ts` is set to `null`, the button is
@@ -58,6 +57,28 @@ sudo nginx -t && sudo systemctl reload nginx
 
 The deploy also writes a `404.html` copy of `index.html`, which covers static hosts
 that use that convention instead.
+
+### Pages, prerendering and search
+
+The site is one home page (hero, about, experience, selected work, contact) plus
+`/projects`, one page per case study and, once a post is published, `/writing`.
+`/about`, `/experience` and `/contact` redirect to the matching section of the home
+page.
+
+Every page is prerendered at build time (`outputMode: "static"` in `angular.json`,
+routes in `src/app/app.routes.server.ts`), so `dist/portfolio/browser` holds real HTML
+for each one — `projects/lifeboard/index.html` and so on — with its own title,
+description, canonical link, social tags and structured data, set by
+[`SeoService`](src/app/core/services/seo.service.ts) from the route's `data.seo`.
+After the build, `scripts/finish-dist.mjs` writes `sitemap.xml` from the pages that
+were built.
+
+**The nginx config has to match.** `deploy/nginx.conf` serves each page's own file
+(`try_files $uri $uri/index.html`), redirects the three old paths, and answers an
+unknown address with a real 404. A server still running the older config keeps
+working, but serves the home page's HTML at every address until the script starts —
+which is what a crawler would read. Reinstall the config on the VM after deploying
+this (the three commands above).
 
 > **Known gap:** the deploy copies files into `/var/www/html` but never removes them,
 > so hashed bundles from old releases accumulate. There is a commented-out cleanup
@@ -185,8 +206,8 @@ the dev site, with a draft banner, and are absent from a production bundle.
 
 While no post is published, a production build has no Writing link in the navbar and
 `/writing` renders the 404 page. To publish a post: set `published: true` in its
-`posts/<slug>.meta.ts`, move its entry from `drafts.development.ts` to `published.ts`,
-and add its URL to `public/sitemap.xml`. A unit test fails if the flag and the barrel
+`posts/<slug>.meta.ts` and move its entry from `drafts.development.ts` to `published.ts`.
+The sitemap picks it up at the next build. A unit test fails if the flag and the barrel
 disagree.
 
 ## Testing
@@ -206,11 +227,6 @@ and on `master`. Deployment is a separate workflow gated on the same checks.
 
 ## Known follow-ups
 
-- **Social preview image.** `og:image` points at `profile.webp`, which is portrait.
-  A dedicated 1200×630 card would render better on LinkedIn and X.
-- **Prerendering.** The site is client-rendered, so crawlers that don't execute JS see
-  only the `<noscript>` block. Enabling Angular's static prerendering (`outputMode:
-  "static"`) would give each route real HTML.
 - **Hero image weight.** `profile.webp` is ~320 KB at 1696×2528 for a box that renders
   around 358 px wide. Re-encoding at 720w/1080w with a `srcset` would cut most of it.
 - **Root font size.** `html { font-size: 80% }` in `styles.css` means every Tailwind

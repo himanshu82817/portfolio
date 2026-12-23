@@ -1,4 +1,5 @@
-import { Injectable, computed, effect, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -17,6 +18,9 @@ const STORAGE_KEY = 'theme';
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
+  /** Injected, not the global: there is no global `document` while prerendering. */
+  private readonly document = inject(DOCUMENT);
+
   private readonly media = typeof window !== 'undefined' && window.matchMedia
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null;
@@ -39,7 +43,7 @@ export class ThemeService {
 
     effect(() => {
       const dark = this.darkMode();
-      const root = document.documentElement;
+      const root = this.document.documentElement;
       root.classList.toggle('dark', dark);
       // Lets the browser theme native scrollbars, form controls and autofill.
       root.style.colorScheme = dark ? 'dark' : 'light';
