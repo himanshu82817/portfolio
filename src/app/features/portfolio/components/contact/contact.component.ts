@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { SITE } from '../../../../core/site.config';
+import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 /**
  * The Contact section of the home page: the ways to reach me, as plain links.
@@ -12,6 +13,7 @@ import { SITE } from '../../../../core/site.config';
 @Component({
   selector: 'app-contact',
   standalone: true,
+  imports: [TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contact.component.html',
 })

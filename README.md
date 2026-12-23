@@ -58,6 +58,16 @@ sudo nginx -t && sudo systemctl reload nginx
 The deploy also writes a `404.html` copy of `index.html`, which covers static hosts
 that use that convention instead.
 
+### Technology logos
+
+Wherever the site names a platform, tool or language — skills, experience tags, the
+heatmap cards, project and case-study stacks, contact links — `<app-tech-icon>` draws
+its logo beside the name. The logos come from the `simple-icons` package (only the
+ones imported in `src/app/shared/tech/tech-icons.ts` are bundled), matched against
+the name as it is written, so "NestJS 11" needs no renaming. A practice such as
+"REST APIs" has no logo and gets none; to give a new technology one, add a rule to
+that file.
+
 ### Activity heatmaps
 
 The Consistency section of the home page draws a year of GitHub contributions and of

@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { SITE } from '../../../../core/site.config';
 import { CaseStudy } from '../../case-studies/case-study.model';
 import { visibleCaseStudies } from '../../case-studies/registry';
+import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface Project {
   title: string;
@@ -24,7 +25,7 @@ interface Project {
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [NgClass, RouterLink],
+  imports: [NgClass, RouterLink, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './projects.component.html',
 })

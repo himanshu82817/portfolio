@@ -55,7 +55,19 @@ describe('ActivityComponent', () => {
   it('draws the heatmaps in green, with no legend', () => {
     expect(fixture.componentInstance.levelClass.slice(1).every(c => c.includes('fill-green-'))).toBeTrue();
     expect(el.textContent).not.toContain('Less');
-    expect(el.querySelectorAll('svg').length).withContext('only the two heatmaps').toBe(2);
+    expect(el.querySelectorAll('svg[role="img"]').length).withContext('only the two heatmaps').toBe(2);
+  });
+
+  it('shows each platform’s logo beside its name, and a logo on every language', () => {
+    for (const title of Array.from(el.querySelectorAll('h3 a'))) {
+      expect(title.querySelector('app-tech-icon svg')).withContext(title.textContent!.trim()).toBeTruthy();
+    }
+    const github = el.querySelector('article')!;
+    const languages = Array.from(github.querySelectorAll('ul li'));
+    expect(languages.length).toBeGreaterThan(0);
+    for (const item of languages) {
+      expect(item.querySelector('app-tech-icon svg')).withContext(item.textContent!.trim()).toBeTruthy();
+    }
   });
 
   it('shades every square with one of the five levels', () => {

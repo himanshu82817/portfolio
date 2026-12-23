@@ -15,8 +15,8 @@
                 [href]="panel.url"
                 target="_blank"
                 rel="me noopener noreferrer"
-                class="underline decoration-tertiary underline-offset-4"
-                >{{ panel.name }}<span class="sr-only"> (opens in a new tab)</span></a
+                class="inline-flex items-center gap-2 underline decoration-tertiary underline-offset-4"
+                ><app-tech-icon [name]="panel.name" />{{ panel.name }}<span class="sr-only"> (opens in a new tab)</span></a
               >
             </h3>
 
@@ -81,10 +81,16 @@
             }
 
             @for (list of panel.lists; track list.label) {
-              <p class="mt-5 text-base leading-relaxed text-gray-600 dark:text-gray-300">
-                <span class="font-bold text-gray-900 dark:text-white">{{ list.label }}:</span>
-                {{ list.items.join(' · ') }}
-              </p>
+              <p class="mt-5 text-base font-bold text-gray-900 dark:text-white">{{ list.label }}</p>
+              <ul class="mt-2 flex list-none flex-wrap gap-2">
+                @for (item of list.items; track item) {
+                  <li
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-sm font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
+                  >
+                    <app-tech-icon [name]="item" />{{ item }}
+                  </li>
+                }
+              </ul>
             }
           </article>
         }

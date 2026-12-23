@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { SITE } from '../../../../core/site.config';
+import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface Highlight {
   /** Two or three words naming the thing — what a reader scanning the page lands on. */
@@ -32,7 +33,7 @@ interface Job {
 @Component({
   selector: 'app-experience',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './experience.component.html',
 })
