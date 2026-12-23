@@ -26,30 +26,34 @@
     })();
   </script>
 
-  <title>Himanshu Sehlangia — Backend Engineer</title>
+  <!--
+    The title, description, canonical link and social tags below are the home
+    page's. Every route is prerendered at build time, and SeoService rewrites them
+    for each page as it is written out — so each page's file carries its own.
+    The production origin is also in src/app/core/site.config.ts and
+    public/robots.txt; change all three together.
+  -->
+  <title>Himanshu Sehlangia | Backend Engineer · Node.js, NestJS, Go</title>
   <meta name="description"
-    content="Backend engineer in New Delhi building financial infrastructure and real-time systems in Go and TypeScript on GCP — and the Angular front ends, design systems and UX on top of them.">
+    content="Backend engineer in New Delhi with 5+ years in Node.js, NestJS, TypeScript and Go: fintech workflow engines, event-driven services on GCP and real-time video. Open to senior backend roles.">
   <meta name="author" content="Himanshu Sehlangia">
 
-  <!-- The production origin. Also in: src/app/core/site.config.ts,
-       public/robots.txt, public/sitemap.xml — change all four together. -->
-  <link rel="canonical" href="https://himanshusehlangia.dev/">
-
-  <meta property="og:type" content="profile">
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="Himanshu Sehlangia">
-  <meta property="og:title" content="Himanshu Sehlangia — Backend Engineer">
+  <meta property="og:title" content="Himanshu Sehlangia | Backend Engineer · Node.js, NestJS, Go">
   <meta property="og:description"
-    content="Backend engineer in New Delhi: financial infrastructure and real-time systems in Go and TypeScript, with the front end and UX to match.">
-  <meta property="og:url" content="https://himanshusehlangia.dev/">
-  <meta property="og:image" content="https://himanshusehlangia.dev/profile.webp">
-  <meta property="og:image:alt" content="Portrait of Himanshu Sehlangia">
+    content="Backend engineer in New Delhi with 5+ years in Node.js, NestJS, TypeScript and Go: fintech workflow engines, event-driven services on GCP and real-time video. Open to senior backend roles.">
+  <meta property="og:image" content="https://himanshusehlangia.dev/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Himanshu Sehlangia, Backend Engineer: Node.js, NestJS, Go">
   <meta property="og:locale" content="en_IN">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Himanshu Sehlangia — Backend Engineer">
+  <meta name="twitter:title" content="Himanshu Sehlangia | Backend Engineer · Node.js, NestJS, Go">
   <meta name="twitter:description"
-    content="Backend engineer in New Delhi: financial infrastructure and real-time systems in Go and TypeScript, with the front end and UX to match.">
-  <meta name="twitter:image" content="https://himanshusehlangia.dev/profile.webp">
+    content="Backend engineer in New Delhi with 5+ years in Node.js, NestJS, TypeScript and Go: fintech workflow engines, event-driven services on GCP and real-time video. Open to senior backend roles.">
+  <meta name="twitter:image" content="https://himanshusehlangia.dev/og.png">
 
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -69,27 +73,44 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=architecture,arrow_back,article,arrow_forward,call,check_circle,code,code_blocks,dark_mode,dns,download,edit_note,emoji_events,emoji_objects,error,folder_code,grid_view,handyman,help,layers,light_mode,location_on,lock,mail,open_in_new,palette,person,rocket_launch,send,work_history&display=block">
 
+  <!-- Who the site is about, on every page. Pages add their own structured data
+       (an article and its breadcrumb) through SeoService. -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Himanshu Sehlangia",
-      "jobTitle": "Backend Engineer",
-      "url": "https://himanshusehlangia.dev/",
-      "image": "https://himanshusehlangia.dev/profile.webp",
-      "email": "mailto:himanshu82817@gmail.com",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "New Delhi",
-        "addressRegion": "DL",
-        "addressCountry": "IN"
-      },
-      "sameAs": [
-        "https://github.com/himanshu82817",
-        "https://www.linkedin.com/in/himanshu82817"
-      ],
-      "knowsAbout": [
-        "Go", "TypeScript", "NestJS", "Node.js", "Distributed Systems", "Event-Driven Architecture", "WebRTC", "Google Cloud Platform", "SQL", "System Design", "Angular", "Front-End Engineering", "UI/UX Design"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://himanshusehlangia.dev/#person",
+          "name": "Himanshu Sehlangia",
+          "jobTitle": "Backend Engineer",
+          "description": "Backend engineer working in Node.js, NestJS, TypeScript and Go on fintech and real-time systems.",
+          "url": "https://himanshusehlangia.dev/",
+          "image": "https://himanshusehlangia.dev/profile.webp",
+          "email": "mailto:himanshu82817@gmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "New Delhi",
+            "addressRegion": "DL",
+            "addressCountry": "IN"
+          },
+          "sameAs": [
+            "https://github.com/himanshu82817",
+            "https://www.linkedin.com/in/himanshu82817",
+            "https://leetcode.com/u/himanshu82817"
+          ],
+          "knowsAbout": [
+            "Node.js", "NestJS", "TypeScript", "Go", "Backend Engineering", "Microservices", "Event-Driven Architecture", "Distributed Systems", "System Design", "MongoDB", "PostgreSQL", "Google Cloud Platform", "WebRTC", "Angular"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://himanshusehlangia.dev/#website",
+          "url": "https://himanshusehlangia.dev/",
+          "name": "Himanshu Sehlangia",
+          "inLanguage": "en-IN",
+          "author": { "@id": "https://himanshusehlangia.dev/#person" }
+        }
       ]
     }
   </script>
@@ -99,11 +120,10 @@
   <app-root>
     <!-- Replaced on bootstrap. Gives crawlers and no-JS visitors something real. -->
     <noscript>
-      <h1>Himanshu Sehlangia — Backend Engineer</h1>
+      <h1>Himanshu Sehlangia | Backend Engineer · Node.js, NestJS, Go</h1>
       <p>
-        Backend engineer based in New Delhi, India, building financial infrastructure and
-        real-time systems in Go and TypeScript on GCP — and the front ends and UX on top
-        of them.
+        Backend engineer in New Delhi, India, working in Node.js, NestJS, TypeScript and
+        Go on fintech and real-time systems.
       </p>
       <p>
         Email: <a href="mailto:himanshu82817@gmail.com">himanshu82817&#64;gmail.com</a> ·

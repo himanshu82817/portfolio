@@ -94,7 +94,7 @@ export class ProjectsComponent {
       year: '2026',
       description:
         'The site you are reading. A statically built Angular application, designed to ' +
-        'be read: a still backdrop, one type scale, and case studies and posts kept as ' +
+        'be read: a still, sketched backdrop, one type scale, and case studies and posts kept as ' +
         'typed data.',
       highlights: [
         'Design tokens defined once as CSS custom properties, consumed by Tailwind and TypeScript',

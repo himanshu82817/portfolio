@@ -6,7 +6,6 @@ import {
   withInMemoryScrolling,
 } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideHttpClient, withFetch } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { SeoService } from './core/services/seo.service';
@@ -27,7 +26,6 @@ export const appConfig: ApplicationConfig = {
     // Async so the animations engine lands in its own chunk instead of the
     // initial bundle — it is not needed until the first route transition.
     provideAnimationsAsync(),
-    provideHttpClient(withFetch()),
     provideAppInitializer(() => {
       // Instantiating ThemeService installs the OS-preference listener; the
       // `dark` class itself was already applied by the inline script in index.html.

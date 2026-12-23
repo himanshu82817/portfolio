@@ -12,6 +12,8 @@ export const SITE = {
   name: 'Himanshu Sehlangia',
   shortName: 'Himanshu',
   role: 'Backend Engineer',
+  /** The stack a recruiter searches for. Shown beside the role and used in page titles. */
+  stack: 'Node.js, NestJS, Go',
   location: 'New Delhi, India',
   locality: 'New Delhi',
   region: 'DL',
@@ -25,9 +27,9 @@ export const SITE = {
   careerStart: new Date(2021, 5), // June 2021
 
   description:
-    'Backend engineer in New Delhi building financial infrastructure and real-time ' +
-    'systems in Go and TypeScript on GCP — and the Angular front ends, design systems ' +
-    'and UX on top of them.',
+    'Backend engineer in New Delhi with 5+ years in Node.js, NestJS, TypeScript and Go: ' +
+    'fintech workflow engines, event-driven services on GCP and real-time video. ' +
+    'Open to senior backend roles.',
 
   social: {
     github: 'https://github.com/himanshu82817',

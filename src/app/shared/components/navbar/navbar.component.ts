@@ -7,11 +7,14 @@ import { visiblePosts } from '../../../features/writing/registry';
 
 interface NavItem {
   path: string;
+  /** A section of the home page. Set together with `path: '/'`. */
+  fragment?: string;
   label: string;
   icon: string;
   /** Classes applied while this route is active. The foreground is paired with
-   *  the background deliberately — white fails contrast on the yellow. */
-  activeClass: string;
+   *  the background deliberately — white fails contrast on the yellow. Section
+   *  links have none: they scroll the home page and are never "the current page". */
+  activeClass?: string;
 }
 
 @Component({
@@ -25,18 +28,7 @@ export class NavbarComponent {
   readonly themeService = inject(ThemeService);
 
   private readonly allItems: readonly NavItem[] = [
-    {
-      path: '/about',
-      label: 'About',
-      icon: 'person',
-      activeClass: 'bg-[#4286f5] text-white shadow-elevation-1',
-    },
-    {
-      path: '/experience',
-      label: 'Experience',
-      icon: 'work_history',
-      activeClass: 'bg-[#ea4335] text-white shadow-elevation-1',
-    },
+    { path: '/', fragment: 'experience', label: 'Experience', icon: 'work_history' },
     {
       path: '/projects',
       label: 'Projects',
@@ -50,18 +42,16 @@ export class NavbarComponent {
       icon: 'article',
       activeClass: 'bg-[#7b61ff] text-white shadow-elevation-1',
     },
-    {
-      path: '/contact',
-      label: "Let's Talk",
-      icon: 'send',
-      activeClass: 'bg-[#36a852] text-white shadow-elevation-1',
-    },
+    { path: '/', fragment: 'contact', label: 'Contact', icon: 'send' },
   ];
 
   /** Writing appears only while there is a post to read in this build. */
-  readonly items: readonly NavItem[] = this.allItems.filter(
+  readonly allVisible: readonly NavItem[] = this.allItems.filter(
     item => item.path !== '/writing' || visiblePosts().length > 0
   );
+
+  /** Links to a page of their own, which can be the current page. */
+  readonly inactiveClass = 'text-gray-700 dark:text-gray-200 hover:text-tertiary custom-hover';
 
   toggleTheme(): void {
     this.themeService.toggleTheme();

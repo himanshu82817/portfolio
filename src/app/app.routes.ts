@@ -1,5 +1,7 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 
+import { SITE, yearsOfExperience } from './core/site.config';
 import {
   caseStudyExists,
   caseStudySeo,
@@ -7,61 +9,43 @@ import {
 import { hasPosts, postExists, postSeo } from './features/writing/writing.routes';
 
 /**
- * Every route is lazy-loaded. The landing route is the only component most
- * visitors ever see, so the rest should not be in the initial bundle.
+ * About, Experience and Contact used to be pages of their own and are now sections
+ * of the home page. Old links and bookmarks land on the matching section. The
+ * servers answer these paths with a permanent redirect before the app loads (see
+ * deploy/nginx.conf); this covers navigation inside the app and any other host.
+ */
+const toHomeSection = (fragment: string) => () => inject(Router).parseUrl(`/#${fragment}`);
+
+/**
+ * Every route is lazy-loaded.
  *
- * `data.seo` drives the document title and meta description — see SeoService.
+ * `data.seo` drives the document title, the meta description and the social tags —
+ * see SeoService. Each page is also written out as static HTML at build time
+ * (app.routes.server.ts), so these reach crawlers that never run the script.
  */
 export const routes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
     loadComponent: () =>
-      import('./features/portfolio/components/hero/hero.component').then(
-        m => m.HeroComponent
+      import('./features/portfolio/components/home/home.component').then(
+        m => m.HomeComponent
       ),
     data: {
       animation: 'home',
       seo: {
-        title: 'Backend Engineer',
+        // The whole title, not a prefix: this is the line shown in search results.
+        fullTitle: `${SITE.name} | ${SITE.role} · ${SITE.stack}`,
         description:
-          'Backend engineer in New Delhi building financial infrastructure and real-time ' +
-          'systems in Go and TypeScript on GCP — and the Angular front ends, design ' +
-          'systems and UX on top of them.',
+          `Backend engineer in New Delhi with ${yearsOfExperience()}+ years in Node.js, NestJS, ` +
+          'TypeScript and Go: fintech workflow engines, event-driven services on GCP and ' +
+          'real-time video. Open to senior backend roles.',
       },
     },
   },
-  {
-    path: 'about',
-    loadComponent: () =>
-      import('./features/portfolio/components/about/about.component').then(
-        m => m.AboutComponent
-      ),
-    data: {
-      animation: 'about',
-      seo: {
-        title: 'About',
-        description:
-          'Background, technical skills and education — backend and distributed systems ' +
-          'in Go and TypeScript, plus front-end engineering and UI/UX.',
-      },
-    },
-  },
-  {
-    path: 'experience',
-    loadComponent: () =>
-      import('./features/portfolio/components/experience/experience.component').then(
-        m => m.ExperienceComponent
-      ),
-    data: {
-      animation: 'experience',
-      seo: {
-        title: 'Experience',
-        description:
-          'Five years across fintech and real-time systems: SMC Finance, Fliptoe, iTech ' +
-          'Mission and Almondz Global Securities — what I built at each, back end and front.',
-      },
-    },
-  },
+  { path: 'about', redirectTo: toHomeSection('about') },
+  { path: 'experience', redirectTo: toHomeSection('experience') },
+  { path: 'contact', redirectTo: toHomeSection('contact') },
   {
     path: 'projects',
     loadComponent: () =>
@@ -71,10 +55,10 @@ export const routes: Routes = [
     data: {
       animation: 'projects',
       seo: {
-        title: 'Projects',
+        title: 'Projects and backend case studies',
         description:
-          'Case studies and selected work — the architecture, decisions and hard problems ' +
-          'behind the systems I design and own.',
+          'Case studies of systems I designed and built with NestJS, Node.js, Go, MongoDB ' +
+          'and GCP: the architecture, the decisions and the hard problems behind each.',
       },
     },
   },
@@ -100,10 +84,10 @@ export const routes: Routes = [
     data: {
       animation: 'writing',
       seo: {
-        title: 'Writing',
+        title: 'Writing on backend engineering',
         description:
-          'Notes on backend design — encryption, scheduling and delivery guarantees, ' +
-          'with the trade-offs behind each choice.',
+          'Notes on backend design with NestJS and GCP: encryption, scheduling and ' +
+          'delivery guarantees, with the trade-offs behind each choice.',
       },
     },
   },
@@ -116,22 +100,6 @@ export const routes: Routes = [
     data: { animation: 'post' },
   },
   {
-    path: 'contact',
-    loadComponent: () =>
-      import('./features/portfolio/components/contact/contact.component').then(
-        m => m.ContactComponent
-      ),
-    data: {
-      animation: 'contact',
-      seo: {
-        title: 'Contact',
-        description:
-          'Get in touch about senior backend engineering roles. Based in New Delhi, ' +
-          'open to remote.',
-      },
-    },
-  },
-  {
     path: '**',
     loadComponent: () =>
       import('./features/portfolio/components/not-found/not-found.component').then(
@@ -139,7 +107,8 @@ export const routes: Routes = [
       ),
     data: {
       animation: 'not-found',
-      seo: { title: 'Page not found', description: 'That page does not exist.' },
+      // noindex: an unknown address should never be listed in search results.
+      seo: { title: 'Page not found', description: 'That page does not exist.', noindex: true },
     },
   },
 ];
