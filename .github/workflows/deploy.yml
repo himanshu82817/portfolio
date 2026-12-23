@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - master
+  # Nightly, so the activity heatmaps on the home page are never more than a day
+  # old: the build fetches their data (scripts/fetch-activity.mjs). 01:30 UTC is
+  # 07:00 in India. Scheduled runs use the workflow on the default branch, and
+  # GitHub pauses them after 60 days without a commit to the repository.
+  schedule:
+    - cron: '30 1 * * *'
   # Lets you redeploy the current master without pushing an empty commit.
   workflow_dispatch:
 
