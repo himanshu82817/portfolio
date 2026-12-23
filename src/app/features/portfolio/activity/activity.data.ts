@@ -9,6 +9,14 @@ export interface GithubData {
   /** date → [level 0–4, contributions or null]. */
   days: Record<string, (number | null)[]>;
   fetchedOn: string;
+  profile?: GithubProfile | null;
+}
+
+export interface GithubProfile {
+  /** Own public repositories, forks excluded. */
+  publicRepos: number;
+  /** Main language of those repositories, most used first. */
+  languages: { name: string; repos: number }[];
 }
 
 export interface LeetcodeProfile {

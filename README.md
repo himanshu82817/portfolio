@@ -64,9 +64,10 @@ The Consistency section of the home page draws a year of GitHub contributions an
 LeetCode submissions. `scripts/fetch-activity.mjs` runs before every build and rewrites
 `src/app/features/portfolio/activity/activity.data.json` from the two public profile
 pages; neither needs a login or a key. Each card also shows figures from the same
-source: for GitHub, active days, streaks and the busiest day, counted from the calendar;
-for LeetCode, problems solved by difficulty, contest rating and standing, badges,
-languages and most solved topics. The LeetCode standing in the hero and the About
+source: for GitHub, active days, streaks and the busiest day, counted from the calendar,
+and the main languages of the public repositories;
+for LeetCode, problems solved by difficulty, contest rating and standing, badges and
+most solved topics. The LeetCode standing in the hero and the About
 paragraph is read from that data too, so it is never a figure typed in by hand. The page is therefore as current as its last
 build, and the production deploy also runs nightly on a schedule so that is never more
 than a day.

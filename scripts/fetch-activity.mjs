@@ -5,7 +5,8 @@
  * public profile pages — the same ones the page links to — and rewrites
  * src/app/features/portfolio/activity/activity.data.json:
  *
- *   - GitHub:   github.com/users/<login>/contributions, the calendar on a profile
+ *   - GitHub:   github.com/users/<login>/contributions, the calendar on a profile,
+ *               and the list of public repositories with each one's main language
  *   - LeetCode: the submission calendar from leetcode.com/graphql, and in a second
  *               request the rest of the public profile: problems solved by
  *               difficulty, contest rating and standing, badges, languages, topics
@@ -96,6 +97,76 @@ async function github() {
   const found = Object.keys(parsed.days).length;
   if (found < MIN_DAYS) throw new Error(`only ${found} days found in the page`);
   return parsed;
+}
+
+/** Shown as a repository's "language" on GitHub, but markup or a file format. */
+const NOT_A_LANGUAGE = new Set(['HTML', 'CSS', 'SCSS', 'Jupyter Notebook']);
+
+/**
+ * Counts own public repositories by main language, most used first.
+ *
+ * `repos` must be ordered most recently pushed first: languages used in the same
+ * number of repositories keep that order, so the one worked in lately leads.
+ * Forks are left out — a fork's language says what someone else wrote.
+ */
+export function summariseRepos(repos) {
+  const own = repos.filter(repo => !repo.fork);
+  const counts = new Map();
+  for (const repo of own) {
+    if (!repo.language || NOT_A_LANGUAGE.has(repo.language)) continue;
+    counts.set(repo.language, (counts.get(repo.language) ?? 0) + 1);
+  }
+  // Map keeps first-seen order and sort is stable, so ties stay most-recent-first.
+  const languages = [...counts].sort((a, b) => b[1] - a[1]).map(([name, repos]) => ({ name, repos }));
+  return { publicRepos: own.length, languages: languages.slice(0, 5) };
+}
+
+/** The repository list as GitHub's API gives it. Uses GITHUB_TOKEN when the build has one. */
+async function reposFromApi() {
+  const token = process.env.GITHUB_TOKEN;
+  const response = await get(
+    `https://api.github.com/users/${GITHUB_LOGIN}/repos?per_page=100&type=owner&sort=pushed`,
+    { headers: { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) } }
+  );
+  const repos = await response.json();
+  if (!Array.isArray(repos)) throw new Error('unexpected answer');
+  return repos.map(repo => ({ language: repo.language, fork: repo.fork }));
+}
+
+/** The same list read from the profile's Repositories tab, which lists them most recently updated first. */
+export function parseRepoPage(html) {
+  return [...html.matchAll(/<li\b[^>]*itemprop="owns"[\s\S]*?<\/li>/g)].map(([item]) => ({
+    language: /itemprop="programmingLanguage">([^<]+)</.exec(item)?.[1]?.trim() ?? null,
+    fork: /Forked from/.test(item),
+  }));
+}
+
+async function reposFromPage() {
+  const repos = [];
+  for (let page = 1; page <= 5; page++) {
+    const response = await get(`https://github.com/${GITHUB_LOGIN}?tab=repositories&page=${page}`, {
+      headers: { Accept: 'text/html' },
+    });
+    const html = await response.text();
+    repos.push(...parseRepoPage(html));
+    if (!/rel="next"/.test(html)) break;
+  }
+  if (!repos.length) throw new Error('no repositories found in the page');
+  return repos;
+}
+
+/**
+ * The API is tried first because its answer is structured. Without a token it
+ * allows only a few requests an hour per address, and build machines share
+ * addresses, so the profile page is the fallback.
+ */
+async function githubProfile() {
+  try {
+    return summariseRepos(await reposFromApi());
+  } catch (error) {
+    console.warn(`fetch-activity: github API not used (${error.message}); reading the profile page instead`);
+    return summariseRepos(await reposFromPage());
+  }
 }
 
 /**
@@ -237,8 +308,18 @@ async function main() {
     }
   }
 
-  // The profile facts are a separate request, so a change to one of those fields
-  // cannot cost the heatmap its calendar. They ride along with the calendar's entry.
+  // The profile facts are separate requests, so a change to one of those fields
+  // cannot cost a heatmap its calendar. They ride along with the calendar's entry.
+  if (next.github) {
+    try {
+      next.github = { ...next.github, profile: await githubProfile() };
+      console.log('fetch-activity: github repositories refreshed');
+    } catch (error) {
+      const profile = previous.github?.profile ?? null;
+      console.warn(`fetch-activity: github repositories not refreshed (${error.message}); ${profile ? 'keeping the copy on file' : 'none on file'}`);
+      next.github = { ...next.github, profile };
+    }
+  }
   if (next.leetcode) {
     try {
       next.leetcode = { ...next.leetcode, profile: await leetcodeProfile() };

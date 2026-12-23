@@ -94,6 +94,7 @@ export function githubPanel(github: GithubData | null): Panel | null {
     counts[date] = count ?? (level ? 1 : 0);
   }
   const summary = calendarStats(counts, github.fetchedOn);
+  const profile = github.profile ?? null;
 
   const stats: Stat[] = [
     { label: 'Active days', value: number.format(summary.activeDays) },
@@ -114,7 +115,14 @@ export function githubPanel(github: GithubData | null): Panel | null {
     figure: github.total,
     figureLabel: 'contributions in the last year',
     stats,
-    lists: [],
+    lists: profile?.languages.length
+      ? [
+          {
+            label: `Languages across ${number.format(profile.publicRepos)} public repositories`,
+            items: profile.languages.map(language => language.name),
+          },
+        ]
+      : [],
     heatmap: buildHeatmap(github.fetchedOn, date => github.days[date]?.[0] ?? 0),
     description:
       github.total === null
@@ -160,12 +168,11 @@ export function leetcodePanel(leetcode: LeetcodeData | null): Panel | null {
   if (leetcode.streak) stats.push({ label: 'Longest streak', value: days(leetcode.streak) });
   if (profile?.badges) stats.push({ label: 'Badges', value: number.format(profile.badges) });
 
-  const ranked = (rows: { name: string; solved: number }[]) =>
-    rows.map(row => `${row.name} ${number.format(row.solved)}`);
-  const lists = [
-    { label: 'Most solved topics', items: ranked(profile?.topics ?? []) },
-    { label: 'Languages', items: ranked(profile?.languages ?? []) },
-  ].filter(list => list.items.length);
+  // The languages LeetCode reports are fetched and kept in the data file but not
+  // shown: nearly every problem here was solved in C++, which says little on a page
+  // about backend work in TypeScript and Go.
+  const topics = (profile?.topics ?? []).map(row => `${row.name} ${number.format(row.solved)}`);
+  const lists = topics.length ? [{ label: 'Most solved topics', items: topics }] : [];
 
   return {
     name: 'LeetCode',

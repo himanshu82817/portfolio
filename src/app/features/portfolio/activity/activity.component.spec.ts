@@ -44,7 +44,10 @@ describe('ActivityComponent', () => {
     expect(labels(leetcode)).toContain('Problems solved');
     expect(labels(leetcode)).toContain('Contest rating');
     expect(leetcode.textContent).toContain('Most solved topics');
-    expect(leetcode.textContent).toContain('Languages');
+    expect(leetcode.textContent)
+      .withContext('LeetCode languages are deliberately not shown')
+      .not.toContain('Languages');
+    expect(github.textContent).toMatch(/Languages across \d+ public repositories/);
   });
 
   it('shades every square with one of the five levels', () => {

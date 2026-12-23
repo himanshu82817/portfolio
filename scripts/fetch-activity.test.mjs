@@ -9,7 +9,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { parseGithub, parseLeetcode, parseLeetcodeProfile } from './fetch-activity.mjs';
+import {
+  parseGithub,
+  parseLeetcode,
+  parseLeetcodeProfile,
+  parseRepoPage,
+  summariseRepos,
+} from './fetch-activity.mjs';
 
 const cell = (date, id, level) =>
   `<td tabindex="0" data-ix="1" aria-selected="false" style="width: 10px" data-date="${date}" id="${id}" data-level="${level}" role="gridcell" class="ContributionCalendar-day">`;
@@ -130,4 +136,46 @@ test('LeetCode profile: someone who has never entered a contest has no standing'
   assert.equal(profile.contestTopPercent, null);
   assert.equal(profile.contestBadge, null);
   assert.deepEqual(profile.topics, []);
+});
+
+test('GitHub repositories: counts own repositories by language, recent first on a tie', () => {
+  const summary = summariseRepos([
+    { language: 'TypeScript', fork: false },
+    { language: 'Go', fork: false },
+    { language: 'JavaScript', fork: false },
+    { language: 'HTML', fork: false }, // markup, not counted as a language
+    { language: null, fork: false }, // an empty repository still counts as one
+    { language: 'JavaScript', fork: false },
+    { language: 'TypeScript', fork: false },
+    { language: 'Rust', fork: true }, // someone else's code
+  ]);
+
+  assert.equal(summary.publicRepos, 7);
+  assert.deepEqual(summary.languages, [
+    { name: 'TypeScript', repos: 2 },
+    { name: 'JavaScript', repos: 2 },
+    { name: 'Go', repos: 1 },
+  ]);
+});
+
+test('GitHub repositories: reads language and fork status from the profile page', () => {
+  const html = `
+    <li class="col-12 d-flex public source" itemprop="owns" itemscope>
+      <a href="/someone/portfolio" itemprop="name codeRepository">portfolio</a>
+      <span itemprop="programmingLanguage">TypeScript</span>
+    </li>
+    <li class="col-12 d-flex public fork" itemprop="owns" itemscope>
+      <a href="/someone/tool" itemprop="name codeRepository">tool</a>
+      <span class="f6">Forked from other/tool</span>
+      <span itemprop="programmingLanguage">Go</span>
+    </li>
+    <li class="col-12 d-flex public source" itemprop="owns" itemscope>
+      <a href="/someone/notes" itemprop="name codeRepository">notes</a>
+    </li>`;
+
+  assert.deepEqual(parseRepoPage(html), [
+    { language: 'TypeScript', fork: false },
+    { language: 'Go', fork: true },
+    { language: null, fork: false },
+  ]);
 });
