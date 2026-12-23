@@ -4,6 +4,9 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "fetch:activity": "node scripts/fetch-activity.mjs",
+    "prebuild": "npm run fetch:activity",
+    "prebuild:staging": "npm run fetch:activity",
     "build": "ng build",
     "postbuild": "npm run finish:dist && npm run check:dist",
     "build:staging": "ng build --configuration production,staging && npm run finish:dist",
@@ -11,7 +14,8 @@
     "check:dist": "node scripts/check-dist.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "ng test --watch=false --browsers=ChromeHeadless"
+    "test:scripts": "node --test scripts/fetch-activity.test.mjs",
+    "test:ci": "npm run test:scripts && ng test --watch=false --browsers=ChromeHeadless"
   },
   "private": true,
   "dependencies": {

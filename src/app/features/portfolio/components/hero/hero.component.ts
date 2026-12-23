@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { SITE, yearsOfExperience } from '../../../../core/site.config';
+import { contestStanding } from '../../activity/activity.data';
 
 @Component({
   selector: 'app-hero',
@@ -13,8 +14,11 @@ import { SITE, yearsOfExperience } from '../../../../core/site.config';
 export class HeroComponent {
   readonly site = SITE;
 
-  /** Derived from SITE.careerStart, so it can never contradict the timeline
-   *  on the Experience page or quietly go stale. */
+  /**
+   * Both are derived, so neither can quietly go stale: the years from
+   * SITE.careerStart, and the contest standing from the LeetCode profile that is
+   * fetched before every build. Without a standing on file, that stat is left out.
+   */
   readonly stats = [
     {
       label: 'Years experience',
@@ -22,9 +26,17 @@ export class HeroComponent {
       icon: 'dns',
       iconClass: 'bg-tertiary/10 text-tertiary',
     },
+    ...leetcodeStat(),
+  ];
+}
+
+function leetcodeStat() {
+  const standing = contestStanding();
+  if (!standing) return [];
+  return [
     {
-      label: 'LeetCode Knight',
-      value: 'Top 2.71%',
+      label: standing.badge ? `LeetCode ${standing.badge}` : 'LeetCode contests',
+      value: `Top ${standing.topPercent}%`,
       icon: 'emoji_events',
       iconClass: 'bg-primary/20 text-yellow-700 dark:text-primary',
     },

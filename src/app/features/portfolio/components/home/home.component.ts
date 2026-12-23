@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { ActivityComponent } from '../../activity/activity.component';
 import { AboutComponent } from '../about/about.component';
 import { ContactComponent } from '../contact/contact.component';
 import { ExperienceComponent } from '../experience/experience.component';
@@ -58,7 +59,14 @@ export const FEATURED_WORK: readonly FeaturedWork[] = [
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, HeroComponent, AboutComponent, ExperienceComponent, ContactComponent],
+  imports: [
+    RouterLink,
+    HeroComponent,
+    AboutComponent,
+    ExperienceComponent,
+    ActivityComponent,
+    ContactComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.component.html',
 })
