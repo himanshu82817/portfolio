@@ -5,6 +5,7 @@ import { SITE } from '../../../core/site.config';
 import { GITHUB, GithubData, LEETCODE, LeetcodeData } from './activity.data';
 import { calendarStats } from './calendar-stats';
 import { Heatmap, buildHeatmap, submissionLevel } from './heatmap';
+import { TechIconComponent } from '../../../shared/tech/tech-icon.component';
 
 /** One figure in a card's grid: "Longest streak — 12 days". */
 interface Stat {
@@ -58,7 +59,7 @@ const longDate = (iso: string) =>
 @Component({
   selector: 'app-activity',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './activity.component.html',
 })
@@ -67,13 +68,17 @@ export class ActivityComponent {
   readonly cell = CELL;
   readonly labels = LABELS;
 
-  /** Fill for each level, lightest first. Whole class names, so Tailwind keeps them. */
+  /**
+   * Fill for each level, emptiest first: green that deepens with activity on the
+   * light theme and brightens with it on the dark one, as on GitHub's own calendar.
+   * Whole class names, so Tailwind keeps them.
+   */
   readonly levelClass = [
     'fill-gray-900/[0.07] dark:fill-white/10',
-    'fill-tertiary/30',
-    'fill-tertiary/55',
-    'fill-tertiary/80',
-    'fill-tertiary',
+    'fill-green-300 dark:fill-green-900',
+    'fill-green-500 dark:fill-green-700',
+    'fill-green-600 dark:fill-green-500',
+    'fill-green-800 dark:fill-green-300',
   ];
 
   readonly panels: readonly Panel[] = [githubPanel(GITHUB), leetcodePanel(LEETCODE)].filter(

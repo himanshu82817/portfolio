@@ -7,9 +7,8 @@
         Contact
       </h2>
       <p class="max-w-2xl text-xl leading-relaxed text-gray-700 dark:text-gray-200">
-        I’m open to senior backend engineering roles: on-site, hybrid or remote. Based in
-        {{ site.locality }} (IST) and able to relocate. I usually reply within a couple
-        of days.
+        Email is the quickest way to reach me. I’m based in {{ site.locality }} (IST) and
+        usually reply within a couple of days.
       </p>
 
       <!-- Plain text links, not inside .no-select: the email and phone number are the
@@ -48,22 +47,25 @@
       <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg">
         <a
           [href]="site.social.linkedin"
-          rel="me noopener"
-          class="font-bold text-gray-900 underline underline-offset-4 dark:text-white"
-          >LinkedIn</a
+          target="_blank"
+          rel="me noopener noreferrer"
+          class="inline-flex items-center gap-2 font-bold text-gray-900 underline underline-offset-4 dark:text-white"
+          ><app-tech-icon name="LinkedIn" />LinkedIn<span class="sr-only"> (opens in a new tab)</span></a
         >
         <a
           [href]="site.social.github"
-          rel="me noopener"
-          class="font-bold text-gray-900 underline underline-offset-4 dark:text-white"
-          >GitHub</a
+          target="_blank"
+          rel="me noopener noreferrer"
+          class="inline-flex items-center gap-2 font-bold text-gray-900 underline underline-offset-4 dark:text-white"
+          ><app-tech-icon name="GitHub" />GitHub<span class="sr-only"> (opens in a new tab)</span></a
         >
         @if (site.resumeUrl) {
           <a
             [href]="site.resumeUrl"
-            download
+            target="_blank"
+            rel="noopener"
             class="font-bold text-gray-900 underline underline-offset-4 dark:text-white"
-            >Résumé (PDF)</a
+            >Résumé (PDF)<span class="sr-only">, opens in a new tab</span></a
           >
         }
       </p>

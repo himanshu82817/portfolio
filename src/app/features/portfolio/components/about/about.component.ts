@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { SITE, yearsOfExperience } from '../../../../core/site.config';
 import { contestStanding } from '../../activity/activity.data';
+import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface SkillGroup {
   name: string;
@@ -13,7 +14,7 @@ interface SkillGroup {
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './about.component.html',
 })
@@ -49,7 +50,10 @@ export class AboutComponent {
     {
       name: 'Cloud',
       skills: [
-        'GCP (Cloud Run, Pub/Sub, Cloud KMS, Cloud Storage)',
+        'GCP Cloud Run',
+        'GCP Pub/Sub',
+        'Cloud KMS',
+        'Cloud Storage',
         'AWS (EC2, S3, CloudFront)',
         'Docker',
         'GitHub Actions',

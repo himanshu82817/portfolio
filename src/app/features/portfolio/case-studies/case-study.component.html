@@ -462,9 +462,9 @@
                 <ul class="mt-3 flex list-none flex-wrap gap-2">
                   @for (item of group.items; track item) {
                     <li
-                      class="rounded-xl border border-gray-200 dark:border-white/10 bg-surface-elevated px-3 py-1.5 text-sm font-semibold text-gray-800 dark:text-gray-200"
+                      class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 dark:border-white/10 bg-surface-elevated px-3 py-1.5 text-sm font-semibold text-gray-800 dark:text-gray-200"
                     >
-                      {{ item }}
+                      <app-tech-icon [name]="item" />{{ item }}
                     </li>
                   }
                 </ul>

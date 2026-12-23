@@ -31,7 +31,13 @@ describe('SeoService', () => {
             path: '',
             pathMatch: 'full',
             component: StubComponent,
-            data: { seo: { fullTitle: 'The whole home title', description: 'Home.' } },
+            data: {
+              seo: {
+                fullTitle: 'The whole home title',
+                description: 'Home. For search.',
+                socialDescription: 'Home.',
+              },
+            },
           },
           { path: 'projects/one', component: StubComponent, data: { seo: article } },
           {
@@ -80,6 +86,18 @@ describe('SeoService', () => {
 
     await router.navigateByUrl('/');
     expect(document.head.querySelector('#route-json-ld')).toBeNull();
+  });
+
+  it('can give link previews a different description from search engines', async () => {
+    await router.navigateByUrl('/');
+    expect(meta('name="description"')).toBe('Home. For search.');
+    expect(meta('property="og:description"')).toBe('Home.');
+    expect(meta('name="twitter:description"')).toBe('Home.');
+
+    await router.navigateByUrl('/projects/one');
+    expect(meta('property="og:description"'))
+      .withContext('falls back to the page description')
+      .toBe('What it is about.');
   });
 
   it('keeps the 404 page out of search results, and only that page', async () => {

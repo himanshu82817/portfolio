@@ -31,6 +31,21 @@ describe('ContactComponent', () => {
     expect(tel!.textContent).toContain(SITE.phone);
   });
 
+  it('says how to get in touch without advertising a job search', () => {
+    expect(el.textContent).not.toMatch(/open to|roles|relocat|hire/i);
+  });
+
+  it('opens every link that leaves the site in a new tab', () => {
+    const external = Array.from(el.querySelectorAll<HTMLAnchorElement>('a')).filter(
+      a => !/^(mailto|tel):/.test(a.getAttribute('href') ?? '')
+    );
+    expect(external.length).toBeGreaterThan(1);
+    for (const link of external) {
+      expect(link.target).withContext(link.href).toBe('_blank');
+      expect(link.rel).withContext(link.href).toContain('noopener');
+    }
+  });
+
   it('links the profiles that corroborate who this is', () => {
     const hrefs = Array.from(el.querySelectorAll<HTMLAnchorElement>('a')).map(a => a.href);
     expect(hrefs).toContain(SITE.social.linkedin);

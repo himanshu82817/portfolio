@@ -20,11 +20,19 @@
     </p>
 
     <h3 class="mb-5 mt-12 text-xl font-black dark:text-white">Skills</h3>
-    <dl class="grid gap-x-10 gap-y-4 sm:grid-cols-[11rem_1fr]">
+    <dl class="grid gap-x-10 gap-y-4 sm:grid-cols-[9rem_1fr]">
       @for (group of skillGroups; track group.name) {
-        <dt class="text-lg font-bold text-gray-900 dark:text-white">{{ group.name }}</dt>
-        <dd class="text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-          {{ group.skills.join(', ') }}
+        <dt class="pt-1 text-lg font-bold text-gray-900 dark:text-white">{{ group.name }}</dt>
+        <dd>
+          <ul class="flex list-none flex-wrap gap-2">
+            @for (skill of group.skills; track skill) {
+              <li
+                class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-surface-elevated px-2.5 py-1 text-base font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
+              >
+                <app-tech-icon [name]="skill" />{{ skill }}
+              </li>
+            }
+          </ul>
         </dd>
       }
     </dl>

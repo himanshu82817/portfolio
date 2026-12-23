@@ -40,6 +40,12 @@ export const routes: Routes = [
           `Backend engineer in New Delhi with ${yearsOfExperience()}+ years in Node.js, NestJS, ` +
           'TypeScript and Go: fintech workflow engines, event-driven services on GCP and ' +
           'real-time video. Open to senior backend roles.',
+        // The page itself does not say this, and neither does a shared link's
+        // preview: only the search snippet carries it, for recruiters searching.
+        socialDescription:
+          `Backend engineer in New Delhi with ${yearsOfExperience()}+ years in Node.js, NestJS, ` +
+          'TypeScript and Go: fintech workflow engines, event-driven services on GCP and ' +
+          'real-time video.',
       },
     },
   },

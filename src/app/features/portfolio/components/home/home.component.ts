@@ -6,12 +6,15 @@ import { AboutComponent } from '../about/about.component';
 import { ContactComponent } from '../contact/contact.component';
 import { ExperienceComponent } from '../experience/experience.component';
 import { HeroComponent } from '../hero/hero.component';
+import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 /** A case study as it is listed on the home page: enough to decide whether to open it. */
 export interface FeaturedWork {
   slug: string;
   title: string;
   kind: string;
+  /** The main technologies, shown as chips with their logos. */
+  tech: string[];
   summary: string;
 }
 
@@ -27,7 +30,8 @@ export const FEATURED_WORK: readonly FeaturedWork[] = [
   {
     slug: 'lifeboard',
     title: 'LifeBoard',
-    kind: 'Product · NestJS, MongoDB, Angular, GCP',
+    kind: 'Product',
+    tech: ['NestJS', 'MongoDB', 'Angular', 'GCP Cloud Run'],
     summary:
       'A scrapbook for your days. A NestJS API on Cloud Run with per-user encryption ' +
       'and reliable reminders, and an offline-first Angular client.',
@@ -35,7 +39,8 @@ export const FEATURED_WORK: readonly FeaturedWork[] = [
   {
     slug: 'fliptoe',
     title: 'Fliptoe platform',
-    kind: 'Live social video · Go, Node.js, WebRTC',
+    kind: 'Live social video',
+    tech: ['Go', 'Node.js', 'WebRTC', 'MongoDB'],
     summary:
       'The backend for a live video app: a real-time server in Go, a Node.js API that ' +
       'owns money, and settlement that stays correct when requests repeat.',
@@ -43,7 +48,8 @@ export const FEATURED_WORK: readonly FeaturedWork[] = [
   {
     slug: 'fliptoeface',
     title: 'FliptoeFace',
-    kind: 'On-device AR · React Native, MediaPipe, OpenGL',
+    kind: 'On-device AR',
+    tech: ['React Native', 'MediaPipe', 'OpenGL'],
     summary:
       'Real-time face effects rendered on the phone with MediaPipe tracking and an ' +
       'OpenGL warp, working inside live WebRTC calls.',
@@ -66,6 +72,7 @@ export const FEATURED_WORK: readonly FeaturedWork[] = [
     ExperienceComponent,
     ActivityComponent,
     ContactComponent,
+    TechIconComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.component.html',
