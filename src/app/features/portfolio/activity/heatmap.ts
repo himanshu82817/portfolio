@@ -10,10 +10,13 @@ export interface HeatmapCell {
 export interface Heatmap {
   weeks: number;
   cells: HeatmapCell[];
+  /** A month's name over the column where that month begins. */
+  months: { x: number; name: string }[];
 }
 
 const DAY_MS = 86_400_000;
 const WEEKS = 53;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const iso = (date: Date) => date.toISOString().slice(0, 10);
@@ -36,7 +39,17 @@ export function buildHeatmap(through: string, levelOf: (date: string) => number)
     const date = iso(new Date(time));
     cells.push({ date, level: levelOf(date), x: Math.floor(index / 7), y: index % 7 });
   }
-  return { weeks: WEEKS, cells };
+  // A label wherever a column's first day falls in a new month — except in the
+  // first column, where a partial month's name would collide with the next one.
+  const months: Heatmap['months'] = [];
+  for (let x = 1; x < WEEKS; x++) {
+    const first = cells[x * 7];
+    const before = cells[(x - 1) * 7];
+    if (first && first.date.slice(0, 7) !== before.date.slice(0, 7)) {
+      months.push({ x, name: MONTHS[Number(first.date.slice(5, 7)) - 1] });
+    }
+  }
+  return { weeks: WEEKS, cells, months };
 }
 
 /**

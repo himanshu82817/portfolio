@@ -13,7 +13,10 @@
         class="font-bold text-tertiary underline underline-offset-4"
         >LifeBoard</a
       >
-      is the clearest example. LeetCode Knight, top 2.71% in contest rating.
+      is the clearest example.
+      @if (contest; as c) {
+        LeetCode {{ c.badge ?? 'contests' }}, top {{ c.topPercent }}% in contest rating.
+      }
     </p>
 
     <h3 class="mb-5 mt-12 text-xl font-black dark:text-white">Skills</h3>

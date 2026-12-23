@@ -6,7 +6,9 @@
  * src/app/features/portfolio/activity/activity.data.json:
  *
  *   - GitHub:   github.com/users/<login>/contributions, the calendar on a profile
- *   - LeetCode: the submission calendar from leetcode.com/graphql
+ *   - LeetCode: the submission calendar from leetcode.com/graphql, and in a second
+ *               request the rest of the public profile: problems solved by
+ *               difficulty, contest rating and standing, badges, languages, topics
  *
  * Neither needs a login or a key, and neither can be called from a visitor's
  * browser (no cross-origin access), which is why this happens at build time.
@@ -158,6 +160,67 @@ async function leetcode() {
   return parsed;
 }
 
+const round = (value, places) => (typeof value === 'number' ? Number(value.toFixed(places)) : null);
+const top = (rows, name, limit) =>
+  (rows ?? [])
+    .filter(row => row?.problemsSolved > 0)
+    .sort((a, b) => b.problemsSolved - a.problemsSolved)
+    .slice(0, limit)
+    .map(row => ({ name: row[name], solved: row.problemsSolved }));
+
+/**
+ * The rest of the public LeetCode profile, as the plain facts the page shows.
+ * Anything LeetCode leaves out comes through as null or an empty list, and the
+ * page simply does not show that line.
+ */
+export function parseLeetcodeProfile(data) {
+  const user = data?.matchedUser ?? {};
+  const contest = data?.userContestRanking ?? null;
+  const solved = Object.fromEntries(
+    (user.submitStatsGlobal?.acSubmissionNum ?? []).map(row => [row.difficulty.toLowerCase(), row.count])
+  );
+  const tags = user.tagProblemCounts ?? {};
+  return {
+    easy: solved.easy ?? null,
+    medium: solved.medium ?? null,
+    hard: solved.hard ?? null,
+    contestRating: contest ? Math.round(contest.rating) : null,
+    contestTopPercent: contest ? round(contest.topPercentage, 2) : null,
+    contestGlobalRank: contest?.globalRanking ?? null,
+    contestsAttended: contest?.attendedContestsCount ?? null,
+    contestBadge: contest?.badge?.name ?? null,
+    badges: user.badges?.length ?? null,
+    languages: top(user.languageProblemCount, 'languageName', 3),
+    topics: top([...(tags.advanced ?? []), ...(tags.intermediate ?? []), ...(tags.fundamental ?? [])], 'tagName', 6),
+  };
+}
+
+async function leetcodeProfile() {
+  const query = `query profile($username: String!) {
+    matchedUser(username: $username) {
+      badges { displayName }
+      languageProblemCount { languageName problemsSolved }
+      tagProblemCounts {
+        advanced { tagName problemsSolved }
+        intermediate { tagName problemsSolved }
+        fundamental { tagName problemsSolved }
+      }
+      submitStatsGlobal { acSubmissionNum { difficulty count } }
+    }
+    userContestRanking(username: $username) {
+      attendedContestsCount rating globalRanking topPercentage badge { name }
+    }
+  }`;
+  const response = await get('https://leetcode.com/graphql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com' },
+    body: JSON.stringify({ query, variables: { username: LEETCODE_USER } }),
+  });
+  const body = await response.json();
+  if (!body?.data?.matchedUser) throw new Error(body?.errors?.[0]?.message ?? 'no profile in the answer');
+  return parseLeetcodeProfile(body.data);
+}
+
 async function main() {
   const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
   const today = isoDay(new Date());
@@ -171,6 +234,19 @@ async function main() {
       const kept = previous[name] ? `keeping the copy from ${previous[name].fetchedOn}` : 'none on file, so its heatmap is left out';
       console.warn(`fetch-activity: ${name} not refreshed (${error.message}); ${kept}`);
       next[name] = previous[name] ?? null;
+    }
+  }
+
+  // The profile facts are a separate request, so a change to one of those fields
+  // cannot cost the heatmap its calendar. They ride along with the calendar's entry.
+  if (next.leetcode) {
+    try {
+      next.leetcode = { ...next.leetcode, profile: await leetcodeProfile() };
+      console.log('fetch-activity: leetcode profile refreshed');
+    } catch (error) {
+      const profile = previous.leetcode?.profile ?? null;
+      console.warn(`fetch-activity: leetcode profile not refreshed (${error.message}); ${profile ? 'keeping the copy on file' : 'none on file'}`);
+      next.leetcode = { ...next.leetcode, profile };
     }
   }
 

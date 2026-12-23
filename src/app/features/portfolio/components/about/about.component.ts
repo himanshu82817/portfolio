@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { SITE, yearsOfExperience } from '../../../../core/site.config';
+import { contestStanding } from '../../activity/activity.data';
 
 interface SkillGroup {
   name: string;
@@ -19,6 +20,8 @@ interface SkillGroup {
 export class AboutComponent {
   readonly site = SITE;
   readonly years = yearsOfExperience();
+  /** From the fetched LeetCode profile; null leaves the sentence out. */
+  readonly contest = contestStanding();
 
   /**
    * Grouped, so someone scanning for "does he do backend" finds the answer without

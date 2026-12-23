@@ -30,6 +30,17 @@ describe('buildHeatmap', () => {
     });
   });
 
+  it('names each month once, over the column where it begins', () => {
+    const names = heatmap.months.map(month => month.name);
+    expect(names).toEqual(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+    for (const month of heatmap.months) {
+      const column = heatmap.cells.filter(cell => cell.x === month.x);
+      expect(column.some(cell => cell.date.endsWith('-01')) || column[0].date.slice(8) <= '07')
+        .withContext(`${month.name} is labelled within a week of its first day`)
+        .toBeTrue();
+    }
+  });
+
   it('takes each day’s level from the data', () => {
     expect(heatmap.cells.find(cell => cell.date === '2026-12-22')!.level).toBe(3);
     expect(heatmap.cells.filter(cell => cell.level > 0).length).toBe(1);

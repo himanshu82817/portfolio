@@ -27,12 +27,6 @@
               }
               {{ panel.figureLabel }}
             </p>
-            @if (panel.facts.length) {
-              <p class="mt-1 text-base text-gray-600 dark:text-gray-400">
-                {{ panel.facts.join(' · ') }}
-              </p>
-            }
-
             <!-- One picture, described once: 371 squares read out one by one would
                  help nobody. It scales to the card, so a phone needs no scrolling. -->
             <svg
@@ -41,10 +35,20 @@
               role="img"
               [attr.aria-label]="panel.description"
             >
+              @for (month of panel.heatmap.months; track month.x) {
+                <text
+                  [attr.x]="month.x * step"
+                  y="9"
+                  font-size="9"
+                  class="fill-gray-600 dark:fill-gray-400"
+                >
+                  {{ month.name }}
+                </text>
+              }
               @for (day of panel.heatmap.cells; track day.date) {
                 <rect
                   [attr.x]="day.x * step"
-                  [attr.y]="day.y * step"
+                  [attr.y]="labels + day.y * step"
                   [attr.width]="cell"
                   [attr.height]="cell"
                   rx="2"
@@ -63,6 +67,35 @@
               }
               More
             </p>
+
+            @if (panel.stats.length) {
+              <dl
+                class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-gray-200 pt-6 dark:border-white/10"
+              >
+                @for (stat of panel.stats; track stat.label) {
+                  <div>
+                    <dt class="text-sm font-bold text-gray-600 dark:text-gray-400">
+                      {{ stat.label }}
+                    </dt>
+                    <dd class="mt-0.5 text-xl font-black text-gray-900 dark:text-white">
+                      {{ stat.value }}
+                      @if (stat.note) {
+                        <span class="block text-sm font-medium text-gray-600 dark:text-gray-400">{{
+                          stat.note
+                        }}</span>
+                      }
+                    </dd>
+                  </div>
+                }
+              </dl>
+            }
+
+            @for (list of panel.lists; track list.label) {
+              <p class="mt-5 text-base leading-relaxed text-gray-600 dark:text-gray-300">
+                <span class="font-bold text-gray-900 dark:text-white">{{ list.label }}:</span>
+                {{ list.items.join(' · ') }}
+              </p>
+            }
           </article>
         }
       </div>

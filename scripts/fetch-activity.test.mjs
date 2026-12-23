@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { parseGithub, parseLeetcode } from './fetch-activity.mjs';
+import { parseGithub, parseLeetcode, parseLeetcodeProfile } from './fetch-activity.mjs';
 
 const cell = (date, id, level) =>
   `<td tabindex="0" data-ix="1" aria-selected="false" style="width: 10px" data-date="${date}" id="${id}" data-level="${level}" role="gridcell" class="ContributionCalendar-day">`;
@@ -81,4 +81,53 @@ test('LeetCode: merges two calendar years and counts the last twelve months', ()
   assert.equal(parsed.activeDays, 4);
   assert.equal(parsed.streak, 3, 'the run that crosses the new year, not the single day after the gap');
   assert.equal(parsed.solved, 1118);
+});
+
+test('LeetCode profile: keeps the facts the page shows, ranked and trimmed', () => {
+  const profile = parseLeetcodeProfile({
+    matchedUser: {
+      badges: [{ displayName: 'Knight' }, { displayName: '365 Days Badge' }],
+      languageProblemCount: [
+        { languageName: 'Java', problemsSolved: 1 },
+        { languageName: 'C++', problemsSolved: 1080 },
+        { languageName: 'Go', problemsSolved: 0 },
+        { languageName: 'MySQL', problemsSolved: 14 },
+        { languageName: 'JavaScript', problemsSolved: 69 },
+      ],
+      tagProblemCounts: {
+        advanced: [{ tagName: 'Dynamic Programming', problemsSolved: 191 }],
+        intermediate: [{ tagName: 'Hash Table', problemsSolved: 226 }],
+        fundamental: [{ tagName: 'Array', problemsSolved: 653 }],
+      },
+      submitStatsGlobal: {
+        acSubmissionNum: [
+          { difficulty: 'All', count: 1118 },
+          { difficulty: 'Easy', count: 332 },
+          { difficulty: 'Medium', count: 605 },
+          { difficulty: 'Hard', count: 181 },
+        ],
+      },
+    },
+    userContestRanking: {
+      attendedContestsCount: 37, rating: 1986.511, globalRanking: 24903, topPercentage: 2.88, badge: { name: 'Knight' },
+    },
+  });
+
+  assert.deepEqual(
+    { easy: profile.easy, medium: profile.medium, hard: profile.hard, badges: profile.badges },
+    { easy: 332, medium: 605, hard: 181, badges: 2 }
+  );
+  assert.deepEqual(
+    [profile.contestRating, profile.contestTopPercent, profile.contestGlobalRank, profile.contestsAttended, profile.contestBadge],
+    [1987, 2.88, 24903, 37, 'Knight']
+  );
+  assert.deepEqual(profile.languages.map(row => row.name), ['C++', 'JavaScript', 'MySQL']);
+  assert.deepEqual(profile.topics.map(row => row.name), ['Array', 'Hash Table', 'Dynamic Programming']);
+});
+
+test('LeetCode profile: someone who has never entered a contest has no standing', () => {
+  const profile = parseLeetcodeProfile({ matchedUser: {}, userContestRanking: null });
+  assert.equal(profile.contestTopPercent, null);
+  assert.equal(profile.contestBadge, null);
+  assert.deepEqual(profile.topics, []);
 });

@@ -2,23 +2,16 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { SITE } from '../../../core/site.config';
-import data from './activity.data.json';
+import { GITHUB, GithubData, LEETCODE, LeetcodeData } from './activity.data';
+import { calendarStats } from './calendar-stats';
 import { Heatmap, buildHeatmap, submissionLevel } from './heatmap';
 
-interface GithubData {
-  total: number | null;
-  /** date → [level 0–4, contributions or null]. */
-  days: Record<string, (number | null)[]>;
-  fetchedOn: string;
-}
-
-interface LeetcodeData {
-  streak: number | null;
-  activeDays: number;
-  solved: number | null;
-  /** date → submissions that day. */
-  days: Record<string, number>;
-  fetchedOn: string;
+/** One figure in a card's grid: "Longest streak — 12 days". */
+interface Stat {
+  label: string;
+  value: string;
+  /** A few words under the value: a date, a breakdown. */
+  note?: string;
 }
 
 interface Panel {
@@ -27,8 +20,9 @@ interface Panel {
   /** The headline number and what it counts. */
   figure: number | null;
   figureLabel: string;
-  /** Smaller facts shown beside it. */
-  facts: string[];
+  stats: Stat[];
+  /** Short ranked lists: languages, topics. */
+  lists: { label: string; items: string[] }[];
   heatmap: Heatmap;
   /** What the picture shows, for someone who cannot see it. */
   description: string;
@@ -37,17 +31,29 @@ interface Panel {
 /** Size of one day's square and the gap between squares, in SVG units. */
 const CELL = 10;
 const GAP = 3;
+/** Room above the grid for the month names. */
+const LABELS = 14;
 
 const number = new Intl.NumberFormat('en-IN');
+const days = (count: number) => `${number.format(count)} ${count === 1 ? 'day' : 'days'}`;
+const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /**
  * The Consistency section of the home page: a year of GitHub contributions and of
- * LeetCode submissions, drawn as heatmaps.
+ * LeetCode submissions as heatmaps, each with the figures its platform publishes
+ * about the same profile.
  *
- * The numbers come from activity.data.json, which scripts/fetch-activity.mjs
+ * Everything comes from activity.data.json, which scripts/fetch-activity.mjs
  * rewrites before every build — so the page is as current as its last build, and a
  * visitor's browser never calls either service. A source with no data on file is
- * left out; with neither, the section is not rendered at all.
+ * left out; with neither, the section is not rendered at all. A single figure the
+ * platform did not return is simply not shown.
  */
 @Component({
   selector: 'app-activity',
@@ -59,6 +65,7 @@ const number = new Intl.NumberFormat('en-IN');
 export class ActivityComponent {
   readonly step = CELL + GAP;
   readonly cell = CELL;
+  readonly labels = LABELS;
 
   /** Fill for each level, lightest first. Whole class names, so Tailwind keeps them. */
   readonly levelClass = [
@@ -69,44 +76,104 @@ export class ActivityComponent {
     'fill-tertiary',
   ];
 
-  readonly panels: readonly Panel[] = [
-    githubPanel(data.github as GithubData | null),
-    leetcodePanel(data.leetcode as LeetcodeData | null),
-  ].filter((panel): panel is Panel => panel !== null);
+  readonly panels: readonly Panel[] = [githubPanel(GITHUB), leetcodePanel(LEETCODE)].filter(
+    (panel): panel is Panel => panel !== null
+  );
 
   viewBox(heatmap: Heatmap): string {
-    return `0 0 ${heatmap.weeks * this.step - GAP} ${7 * this.step - GAP}`;
+    return `0 0 ${heatmap.weeks * this.step - GAP} ${LABELS + 7 * this.step - GAP}`;
   }
 }
 
-function githubPanel(github: GithubData | null): Panel | null {
+export function githubPanel(github: GithubData | null): Panel | null {
   if (!github) return null;
-  const total = github.total;
+
+  const counts: Record<string, number> = {};
+  for (const [date, [level, count]] of Object.entries(github.days)) {
+    // A day with a shade but no tooltip still counts as active.
+    counts[date] = count ?? (level ? 1 : 0);
+  }
+  const summary = calendarStats(counts, github.fetchedOn);
+
+  const stats: Stat[] = [
+    { label: 'Active days', value: number.format(summary.activeDays) },
+    { label: 'Longest streak', value: days(summary.longestStreak) },
+    { label: 'Current streak', value: days(summary.currentStreak) },
+  ];
+  if (summary.busiest) {
+    stats.push({
+      label: 'Busiest day',
+      value: `${number.format(summary.busiest.count)} contributions`,
+      note: longDate(summary.busiest.date),
+    });
+  }
+
   return {
     name: 'GitHub',
     url: SITE.social.github,
-    figure: total,
+    figure: github.total,
     figureLabel: 'contributions in the last year',
-    facts: [],
+    stats,
+    lists: [],
     heatmap: buildHeatmap(github.fetchedOn, date => github.days[date]?.[0] ?? 0),
     description:
-      total === null
+      github.total === null
         ? 'GitHub contributions by day over the last year.'
-        : `${number.format(total)} GitHub contributions over the last year, by day.`,
+        : `${number.format(github.total)} GitHub contributions over the last year, by day, ` +
+          `on ${number.format(summary.activeDays)} active days.`,
   };
 }
 
-function leetcodePanel(leetcode: LeetcodeData | null): Panel | null {
+export function leetcodePanel(leetcode: LeetcodeData | null): Panel | null {
   if (!leetcode) return null;
-  const facts: string[] = [];
-  if (leetcode.streak) facts.push(`longest streak ${number.format(leetcode.streak)} days`);
-  if (leetcode.solved) facts.push(`${number.format(leetcode.solved)} problems solved`);
+  const profile = leetcode.profile ?? null;
+
+  const stats: Stat[] = [];
+  if (leetcode.solved !== null) {
+    const split =
+      profile && profile.easy !== null && profile.medium !== null && profile.hard !== null
+        ? `${number.format(profile.easy)} easy · ${number.format(profile.medium)} medium · ${number.format(profile.hard)} hard`
+        : undefined;
+    stats.push({ label: 'Problems solved', value: number.format(leetcode.solved), note: split });
+  }
+  if (profile?.contestRating != null) {
+    const standing = [
+      profile.contestBadge,
+      profile.contestTopPercent !== null ? `top ${profile.contestTopPercent}%` : null,
+    ].filter(Boolean);
+    stats.push({
+      label: 'Contest rating',
+      value: number.format(profile.contestRating),
+      note: standing.join(' · ') || undefined,
+    });
+  }
+  if (profile?.contestsAttended != null) {
+    stats.push({
+      label: 'Contests',
+      value: number.format(profile.contestsAttended),
+      note:
+        profile.contestGlobalRank !== null
+          ? `global rank ${number.format(profile.contestGlobalRank)}`
+          : undefined,
+    });
+  }
+  if (leetcode.streak) stats.push({ label: 'Longest streak', value: days(leetcode.streak) });
+  if (profile?.badges) stats.push({ label: 'Badges', value: number.format(profile.badges) });
+
+  const ranked = (rows: { name: string; solved: number }[]) =>
+    rows.map(row => `${row.name} ${number.format(row.solved)}`);
+  const lists = [
+    { label: 'Most solved topics', items: ranked(profile?.topics ?? []) },
+    { label: 'Languages', items: ranked(profile?.languages ?? []) },
+  ].filter(list => list.items.length);
+
   return {
     name: 'LeetCode',
     url: 'https://leetcode.com/u/himanshu82817',
     figure: leetcode.activeDays,
     figureLabel: 'active days in the last year',
-    facts,
+    stats,
+    lists,
     heatmap: buildHeatmap(leetcode.fetchedOn, date => submissionLevel(leetcode.days[date])),
     description: `LeetCode submissions by day: active on ${number.format(leetcode.activeDays)} days in the last year.`,
   };
