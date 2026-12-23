@@ -31,6 +31,8 @@ describe('ActivityComponent', () => {
   });
 
   it('links each heatmap to the profile it came from', () => {
+    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('h3 a'));
+    for (const link of links) expect(link.target).withContext('profiles open in a new tab').toBe('_blank');
     const hrefs = Array.from(el.querySelectorAll<HTMLAnchorElement>('h3 a')).map(a => a.href);
     expect(hrefs.some(href => href.includes('github.com/'))).toBeTrue();
     expect(hrefs.some(href => href.includes('leetcode.com/'))).toBeTrue();
@@ -48,6 +50,12 @@ describe('ActivityComponent', () => {
       .withContext('LeetCode languages are deliberately not shown')
       .not.toContain('Languages');
     expect(github.textContent).toMatch(/Languages across \d+ public repositories/);
+  });
+
+  it('draws the heatmaps in green, with no legend', () => {
+    expect(fixture.componentInstance.levelClass.slice(1).every(c => c.includes('fill-green-'))).toBeTrue();
+    expect(el.textContent).not.toContain('Less');
+    expect(el.querySelectorAll('svg').length).withContext('only the two heatmaps').toBe(2);
   });
 
   it('shades every square with one of the five levels', () => {

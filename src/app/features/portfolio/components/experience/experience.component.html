@@ -88,11 +88,13 @@
       <p class="mt-8 text-lg">
         <a
           [href]="site.resumeUrl"
-          download
+          target="_blank"
+          rel="noopener"
           class="inline-flex items-center gap-2 font-bold text-tertiary underline underline-offset-4"
         >
-          Download the résumé
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          Read the résumé
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+          <span class="sr-only">(PDF, opens in a new tab)</span>
         </a>
       </p>
     }

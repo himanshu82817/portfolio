@@ -12,6 +12,11 @@ export interface RouteSeo {
   /** The complete title, used as written. For the home page, which leads with the name. */
   fullTitle?: string;
   description: string;
+  /**
+   * The description for link previews (LinkedIn, WhatsApp), when it should differ
+   * from the one search engines get. Defaults to `description`.
+   */
+  socialDescription?: string;
   /** Open Graph type. Defaults to "website"; posts and case studies are "article". */
   type?: 'website' | 'article' | 'profile';
   /** Keeps the page out of search results: the 404 page. */
@@ -57,17 +62,18 @@ export class SeoService {
       seo?.fullTitle ??
       (seo?.title ? `${seo.title} | ${SITE.name}` : `${SITE.name} | ${SITE.role}`);
     const description = seo?.description || SITE.description;
+    const social = seo?.socialDescription ?? description;
     const url = this.canonicalUrl();
 
     this.title.setTitle(pageTitle);
 
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ property: 'og:title', content: pageTitle });
-    this.meta.updateTag({ property: 'og:description', content: description });
+    this.meta.updateTag({ property: 'og:description', content: social });
     this.meta.updateTag({ property: 'og:url', content: url });
     this.meta.updateTag({ property: 'og:type', content: seo?.type ?? 'website' });
     this.meta.updateTag({ name: 'twitter:title', content: pageTitle });
-    this.meta.updateTag({ name: 'twitter:description', content: description });
+    this.meta.updateTag({ name: 'twitter:description', content: social });
 
     if (seo?.noindex) this.meta.updateTag({ name: 'robots', content: 'noindex' });
     else this.meta.removeTag('name="robots"');
