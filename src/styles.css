@@ -164,10 +164,12 @@
 }
 
 /* The backdrop is scenery for a page people came to read, so it is kept quiet:
-   a trace of paper grain, and the sketchbook doodles only in the margins. The
-   mask clears the middle of the page, where the text column is, and lets the
-   doodles come up towards the left and right edges. Below the md breakpoint
-   the text column IS the page, so the doodles are dropped altogether.
+   a trace of paper grain and the sketchbook doodles. From the md breakpoint up
+   the doodles sit only in the margins: the mask clears the middle of the page,
+   where the text column is, and lets them come up towards the left and right
+   edges. On a phone there are no margins — the text column IS the page — so the
+   doodles run behind the text instead, drawn smaller and fainter so that a line
+   crossing a sentence never competes with it.
    The paper's odd offset keeps its 600px repeat off the viewport edges, where
    a tile boundary is easiest to spot. */
 .site-backdrop::before {
@@ -177,13 +179,13 @@
 }
 
 .site-backdrop::after {
-  display: none;
+  background: url('/backgrounds/sketchbook-doodles.svg') 0 0 / 640px 640px;
+  opacity: 0.05;
 }
 
 @media (min-width: 768px) {
   .site-backdrop::after {
-    display: block;
-    background: url('/backgrounds/sketchbook-doodles.svg') 0 0 / 1000px 1000px;
+    background-size: 1000px 1000px;
     opacity: 0.09;
     -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 22%, transparent 78%, #000 100%);
     mask-image: linear-gradient(to right, #000 0%, transparent 22%, transparent 78%, #000 100%);
@@ -203,12 +205,16 @@ html.dark .site-backdrop::before {
 
 /* The same doodle sheet as light mode, drawn in chalk instead of ink: inverting
    the dark-brown strokes gives a pale blue-white line, so there is one artwork
-   file for both themes. It keeps the light theme's margin mask and its rule of
-   showing nothing below the md breakpoint. A little stronger than on paper,
-   because a thin light line on a dark ground reads fainter than the reverse. */
+   file for both themes, with the same layout: behind the text on a phone, in the
+   margins from md up. A little stronger than on paper, because a thin light line
+   on a dark ground reads fainter than the reverse. */
+html.dark .site-backdrop::after {
+  filter: invert(1);
+  opacity: 0.08;
+}
+
 @media (min-width: 768px) {
   html.dark .site-backdrop::after {
-    filter: invert(1);
     opacity: 0.13;
   }
 }

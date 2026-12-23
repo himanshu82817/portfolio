@@ -146,8 +146,8 @@ same sketchbook at night. Both are deliberately quiet, because the page is for r
 nothing in the backdrop moves and nothing in it reacts to the pointer. It is plain CSS
 on `<body>` (`.site-backdrop` in `src/styles.css`) with no script at all, so it paints
 before Angular boots — a trace of paper grain with ink doodles in the left and right
-margins, or one sparse layer of stars with the same doodles in chalk. There are no
-doodles below the `md` breakpoint. Dark mode used to draw a WebGL black hole on a
+margins, or one sparse layer of stars with the same doodles in chalk. On a phone,
+where there are no margins, the doodles run faintly behind the text. Dark mode used to draw a WebGL black hole on a
 canvas; it was replaced by the sketch so both themes share one piece of artwork.
 
 **Routing.** Every route is lazy-loaded via `loadComponent`. Route `data.seo` drives
