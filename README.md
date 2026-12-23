@@ -117,7 +117,6 @@ src/app/
     site.config.ts            Single source of truth: name, contact, links, career start
     services/theme.service.ts Owns the `dark` class on <html>
     services/seo.service.ts   Per-route title, description, canonical, OG tags
-  shared/backdrop/            Theme backdrop: the dark-mode WebGL black hole, as a still frame
   shared/components/          Navbar, footer
   features/portfolio/         One component per route, plus the case studies
   features/writing/           Blog posts as typed data, with a draft flag per post
@@ -143,15 +142,13 @@ system) theme before the first paint. `ThemeService` uses identical resolution l
 touched the toggle keeps following their OS.
 
 **Backdrop.** Light mode is the sketchbook the portrait is drawn on, and dark mode is the
-sky those doodles are of. Both are deliberately quiet, because the page is for reading:
-nothing in the backdrop moves and nothing in it reacts to the pointer. The static layers
-are plain CSS on `<body>` (`.site-backdrop` in `src/styles.css`), so they paint before
-Angular boots — a trace of paper grain with doodles only in the left and right margins
-(none below the `md` breakpoint), or one sparse layer of stars. `shared/backdrop/` adds
-the one thing that needs script: in dark mode a framework-free WebGL black hole
-(`black-hole.ts`), drawn as a single still frame behind a veil in the page colour. It
-calibrates its resolution against the GPU once the page has settled, and falls back to
-the CSS star field wherever WebGL is unavailable or software-rendered.
+same sketchbook at night. Both are deliberately quiet, because the page is for reading:
+nothing in the backdrop moves and nothing in it reacts to the pointer. It is plain CSS
+on `<body>` (`.site-backdrop` in `src/styles.css`) with no script at all, so it paints
+before Angular boots — a trace of paper grain with ink doodles in the left and right
+margins, or one sparse layer of stars with the same doodles in chalk. There are no
+doodles below the `md` breakpoint. Dark mode used to draw a WebGL black hole on a
+canvas; it was replaced by the sketch so both themes share one piece of artwork.
 
 **Routing.** Every route is lazy-loaded via `loadComponent`. Route `data.seo` drives
 the document title and meta description. A `**` route renders a real 404 page.
@@ -213,10 +210,10 @@ disagree.
 ## Testing
 
 Unit tests run in headless Chrome via Karma + Jasmine. They cover the theme service's
-persistence and OS-preference behaviour, contact form validation and the honeypot, the
-navbar's accessibility contract (accessible names, `aria-current`, decorative icons
-hidden), that the backdrop stays still and ignores the pointer, and the derived
-years-of-experience calculation.
+persistence and OS-preference behaviour, the per-page search metadata, the home page's
+heading structure, the navbar's accessibility contract (accessible names,
+`aria-current`, decorative icons hidden), and the derived years-of-experience
+calculation.
 
 ```bash
 npm run test:ci
