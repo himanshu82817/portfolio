@@ -1,0 +1,71 @@
+@if (panels.length) {
+  <section class="px-6 py-16" id="activity" aria-labelledby="activity-h">
+    <div class="mx-auto max-w-5xl">
+      <h2 id="activity-h" class="mb-8 text-3xl font-black dark:text-white md:text-4xl">
+        Consistency
+      </h2>
+
+      <div class="grid gap-5 lg:grid-cols-2">
+        @for (panel of panels; track panel.name) {
+          <article
+            class="rounded-[1.75rem] border border-gray-100 bg-surface-elevated p-7 shadow-elevation-1 dark:border-white/10"
+          >
+            <h3 class="text-xl font-black text-gray-900 dark:text-white">
+              <a
+                [href]="panel.url"
+                rel="me noopener"
+                class="underline decoration-tertiary underline-offset-4"
+                >{{ panel.name }}</a
+              >
+            </h3>
+
+            <p class="mt-3 text-lg text-gray-600 dark:text-gray-300">
+              @if (panel.figure !== null) {
+                <span class="text-3xl font-black text-gray-900 dark:text-white">{{
+                  panel.figure | number
+                }}</span>
+              }
+              {{ panel.figureLabel }}
+            </p>
+            @if (panel.facts.length) {
+              <p class="mt-1 text-base text-gray-600 dark:text-gray-400">
+                {{ panel.facts.join(' · ') }}
+              </p>
+            }
+
+            <!-- One picture, described once: 371 squares read out one by one would
+                 help nobody. It scales to the card, so a phone needs no scrolling. -->
+            <svg
+              class="mt-6 block h-auto w-full"
+              [attr.viewBox]="viewBox(panel.heatmap)"
+              role="img"
+              [attr.aria-label]="panel.description"
+            >
+              @for (day of panel.heatmap.cells; track day.date) {
+                <rect
+                  [attr.x]="day.x * step"
+                  [attr.y]="day.y * step"
+                  [attr.width]="cell"
+                  [attr.height]="cell"
+                  rx="2"
+                  [attr.class]="levelClass[day.level]"
+                />
+              }
+            </svg>
+
+            <p
+              class="mt-3 flex items-center justify-end gap-1.5 text-sm text-gray-600 dark:text-gray-400"
+              aria-hidden="true"
+            >
+              Less
+              @for (level of levelClass; track $index) {
+                <svg class="size-3" viewBox="0 0 10 10"><rect width="10" height="10" rx="2" [attr.class]="level" /></svg>
+              }
+              More
+            </p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}

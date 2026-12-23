@@ -58,6 +58,20 @@ sudo nginx -t && sudo systemctl reload nginx
 The deploy also writes a `404.html` copy of `index.html`, which covers static hosts
 that use that convention instead.
 
+### Activity heatmaps
+
+The Consistency section of the home page draws a year of GitHub contributions and of
+LeetCode submissions. `scripts/fetch-activity.mjs` runs before every build and rewrites
+`src/app/features/portfolio/activity/activity.data.json` from the two public profile
+pages; neither needs a login or a key. The page is therefore as current as its last
+build, and the production deploy also runs nightly on a schedule so that is never more
+than a day.
+
+The script never fails a build. If a source cannot be reached, or its answer does not
+look like a calendar, the committed copy of the data is used and the reason is printed
+in the build log. LeetCode has no official public API, so that is the source more
+likely to change; `npm run test:scripts` covers both parsers.
+
 ### Pages, prerendering and search
 
 The site is one home page (hero, about, experience, selected work, contact) plus

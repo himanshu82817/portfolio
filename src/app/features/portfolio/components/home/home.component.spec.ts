@@ -26,7 +26,7 @@ describe('HomeComponent', () => {
   });
 
   it('holds every section the nav and the old page addresses point at', () => {
-    for (const id of ['about', 'experience', 'work', 'contact']) {
+    for (const id of ['about', 'experience', 'activity', 'work', 'contact']) {
       expect(el.querySelector(`section#${id}`)).withContext(`#${id}`).toBeTruthy();
     }
   });
