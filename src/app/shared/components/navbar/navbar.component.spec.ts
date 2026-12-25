@@ -17,7 +17,6 @@ describe('NavbarComponent', () => {
       providers: [
         provideRouter([
           { path: '', component: StubComponent },
-          { path: 'about', component: StubComponent },
           { path: 'projects', component: StubComponent },
         ]),
       ],
@@ -36,10 +35,9 @@ describe('NavbarComponent', () => {
     const names = links.map(a => a.getAttribute('aria-label'));
 
     expect(names).withContext('the home monogram link').toContain('Home');
-    expect(names).toContain('About');
     expect(names).toContain('Experience');
     expect(names).toContain('Projects');
-    expect(names).toContain("Let's Talk");
+    expect(names).toContain('Contact');
 
     expect(names.every(n => !!n && n.length > 1))
       .withContext('every link needs a non-empty accessible name')
@@ -68,12 +66,22 @@ describe('NavbarComponent', () => {
 
   it('marks the active route with aria-current', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/about');
+    await harness.navigateByUrl('/projects');
     fixture.detectChanges();
 
     const active = fixture.nativeElement.querySelector('a[aria-current="page"]');
     expect(active).toBeTruthy();
-    expect(active.getAttribute('aria-label')).toBe('About');
+    expect(active.getAttribute('aria-label')).toBe('Projects');
+  });
+
+  it('links Experience and Contact to sections of the home page', () => {
+    // They are not pages any more. A link to /experience would only redirect.
+    for (const [label, fragment] of [['Experience', 'experience'], ['Contact', 'contact']]) {
+      const link: HTMLAnchorElement = fixture.nativeElement.querySelector(
+        `nav a[aria-label="${label}"]`
+      );
+      expect(link.getAttribute('href')).withContext(label).toBe(`/#${fragment}`);
+    }
   });
 
   it('exposes the theme toggle state and gives it a stateful name', () => {

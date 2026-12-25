@@ -27,25 +27,38 @@
     <div
       class="flex min-w-0 items-center gap-1 rounded-full bg-gray-200/80 dark:bg-white/5 p-1 md:p-1.5"
     >
-      @for (item of items; track item.path) {
-        <a
-          [routerLink]="item.path"
-          routerLinkActive
-          #rla="routerLinkActive"
-          ariaCurrentWhenActive="page"
-          [attr.aria-label]="item.label"
-          [ngClass]="
-            rla.isActive
-              ? item.activeClass
-              : 'text-gray-700 dark:text-gray-200 hover:text-tertiary custom-hover'
-          "
-          class="group flex min-h-[44px] items-center justify-center gap-2 rounded-full px-3 md:px-5 text-sm font-bold transition-colors duration-300 active:scale-95"
-        >
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{
-            item.icon
-          }}</span>
-          <span class="hidden md:block">{{ item.label }}</span>
-        </a>
+      @for (item of allVisible; track item.label) {
+        @if (item.fragment) {
+          <!-- A section of the home page: it scrolls there, and is never marked as
+               the current page. -->
+          <a
+            [routerLink]="item.path"
+            [fragment]="item.fragment"
+            [attr.aria-label]="item.label"
+            [ngClass]="inactiveClass"
+            class="group flex min-h-[44px] items-center justify-center gap-2 rounded-full px-3 md:px-5 text-sm font-bold transition-colors duration-300 active:scale-95"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{
+              item.icon
+            }}</span>
+            <span class="hidden md:block">{{ item.label }}</span>
+          </a>
+        } @else {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive
+            #rla="routerLinkActive"
+            ariaCurrentWhenActive="page"
+            [attr.aria-label]="item.label"
+            [ngClass]="rla.isActive ? item.activeClass : inactiveClass"
+            class="group flex min-h-[44px] items-center justify-center gap-2 rounded-full px-3 md:px-5 text-sm font-bold transition-colors duration-300 active:scale-95"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{
+              item.icon
+            }}</span>
+            <span class="hidden md:block">{{ item.label }}</span>
+          </a>
+        }
       }
     </div>
 

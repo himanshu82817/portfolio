@@ -78,9 +78,9 @@
                   <ul class="mt-5 flex list-none flex-wrap gap-2" aria-label="Technologies">
                     @for (item of stackPreview(study); track item) {
                       <li
-                        class="rounded-lg border border-gray-200 dark:border-white/10 px-2.5 py-1 text-sm font-semibold text-gray-700 dark:text-gray-300"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-white/10 px-2.5 py-1 text-sm font-semibold text-gray-700 dark:text-gray-300"
                       >
-                        {{ item }}
+                        <app-tech-icon [name]="item" />{{ item }}
                       </li>
                     }
                   </ul>
@@ -152,9 +152,9 @@
                 <ul class="mt-6 flex list-none flex-wrap gap-2" aria-label="Technologies">
                   @for (item of project.tech; track item) {
                     <li
-                      class="rounded-lg border border-gray-200 px-2.5 py-1 text-sm font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-sm font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
                     >
-                      {{ item }}
+                      <app-tech-icon [name]="item" />{{ item }}
                     </li>
                   }
                 </ul>

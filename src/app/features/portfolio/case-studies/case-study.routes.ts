@@ -1,5 +1,6 @@
 import { CanMatchFn, ResolveFn } from '@angular/router';
 import type { RouteSeo } from '../../../core/services/seo.service';
+import { articleJsonLd } from '../../../core/structured-data';
 
 /**
  * These are referenced from app.routes.ts, which is part of the initial bundle.
@@ -20,5 +21,16 @@ export const caseStudyExists: CanMatchFn = (_route, segments) =>
 export const caseStudySeo: ResolveFn<RouteSeo> = route =>
   loadRegistry().then(registry => {
     const study = registry.findCaseStudy(route.paramMap.get('slug'));
-    return study ? study.seo : { title: 'Project', description: '' };
+    if (!study) return { title: 'Project', description: '' };
+    return {
+      ...study.seo,
+      type: 'article',
+      jsonLd: articleJsonLd({
+        section: { name: 'Projects', path: '/projects' },
+        path: `/projects/${study.slug}`,
+        headline: study.seo.title,
+        description: study.seo.description,
+        keywords: study.stack.flatMap(group => group.items),
+      }),
+    };
   });

@@ -1,6 +1,7 @@
 import { CanMatchFn, ResolveFn } from '@angular/router';
 
 import type { RouteSeo } from '../../core/services/seo.service';
+import { articleJsonLd } from '../../core/structured-data';
 import { findPost, visiblePosts } from './registry';
 
 /**
@@ -15,7 +16,18 @@ export const postExists: CanMatchFn = (_route, segments) => !!findPost(segments[
 
 export const postSeo: ResolveFn<RouteSeo> = route => {
   const post = findPost(route.paramMap.get('slug'));
-  return post
-    ? { title: post.title, description: post.description }
-    : { title: 'Writing', description: '' };
+  if (!post) return { title: 'Writing', description: '' };
+  return {
+    title: post.title,
+    description: post.description,
+    type: 'article',
+    jsonLd: articleJsonLd({
+      section: { name: 'Writing', path: '/writing' },
+      path: `/writing/${post.slug}`,
+      headline: post.title,
+      description: post.description,
+      datePublished: post.date,
+      keywords: post.tags,
+    }),
+  };
 };

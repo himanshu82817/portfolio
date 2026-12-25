@@ -1,111 +1,40 @@
-<section class="relative px-6 py-24" id="about">
-  <div class="mx-auto max-w-6xl">
-    <!-- Splits at lg, not md: at 768px the two columns collapse to ~220px each. -->
-    <div class="flex flex-col items-start gap-16 lg:flex-row">
-      <div class="relative flex-1 space-y-8">
+<section class="px-6 py-16" id="about" aria-labelledby="about-h">
+  <div class="mx-auto max-w-5xl">
+    <h2 id="about-h" class="mb-6 text-3xl font-black dark:text-white md:text-4xl">About</h2>
 
-        <div class="space-y-4">
-          <p
-            class="inline-block rounded-md bg-tertiary-container px-3 py-1 text-xs font-bold uppercase tracking-wider text-on-tertiary-container"
-          >
-            Who I Am
-          </p>
-          <h1 class="text-4xl font-bold leading-tight dark:text-white md:text-5xl">
-            Backend at the core, <br />front end to match.
-          </h1>
-        </div>
+    <p class="max-w-3xl text-xl leading-relaxed text-gray-700 dark:text-gray-200">
+      I’m a backend engineer in {{ site.locality }} with {{ years }}+ years in fintech and
+      real-time systems. Most of my work is in lending and credit decisioning, where a
+      workflow has to stay correct under concurrency. Alongside that I build live video
+      and WebRTC signalling in Go. I started full stack and still build Angular front
+      ends end to end;
+      <a
+        routerLink="/projects/lifeboard"
+        class="font-bold text-tertiary underline underline-offset-4"
+        >LifeBoard</a
+      >
+      is the clearest example.
+      @if (contest; as c) {
+        LeetCode {{ c.badge ?? 'contests' }}, top {{ c.topPercent }}% in contest rating.
+      }
+    </p>
 
-        <p class="text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-          I’m a {{ site.role }} based in {{ site.location }}. Most of my work has been
-          in regulated domains — lending and credit decisioning — where the interesting
-          problems are less about novelty and more about making complex, high-stakes
-          workflows correct under concurrency and hard to get wrong. Alongside that I
-          build real-time systems in Go: live video streaming and WebRTC signalling.
-        </p>
-
-        <p class="text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-          I’m also a front-end engineer, and I care about UI and UX as much as the
-          systems behind them. I started full stack, and I still design and build
-          interfaces end to end: design tokens, accessible components, offline-first
-          clients, and layouts that stay readable.
-          <a
-            routerLink="/projects/lifeboard"
-            class="font-bold text-tertiary underline underline-offset-4"
-            >LifeBoard</a
-          >
-          is the clearest example — and so is this site.
-        </p>
-
-        <div
-          class="rounded-3xl border border-gray-200 dark:border-white/10 bg-surface-elevated/50 dark:bg-surface-elevated/85 p-6 shadow-sm backdrop-blur-sm"
-        >
-          <h2 class="mb-4 flex items-center gap-2 text-lg font-bold dark:text-white">
-            <span class="material-symbols-outlined text-tertiary" aria-hidden="true"
-              >handyman</span
-            >
-            Tech Skills
-          </h2>
-
-          <div class="space-y-4">
-            @for (group of skillGroups; track group.name) {
-              <div>
-                <h3
-                  class="mb-2 text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400"
-                >
-                  {{ group.name }}
-                </h3>
-                <ul class="flex list-none flex-wrap gap-2">
-                  @for (skill of group.skills; track skill) {
-                    <li
-                      class="rounded-xl border border-gray-200 dark:border-white/10 bg-surface-elevated px-3 py-1.5 text-sm font-semibold text-gray-800 dark:text-gray-200 shadow-sm"
-                    >
-                      {{ skill }}
-                    </li>
-                  }
-                </ul>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-
-      <div class="flex w-full flex-1 flex-col items-center justify-center">
-        <div class="relative grid w-full max-w-md gap-4">
-
-          <p
-            class="mb-1 text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400"
-          >
-            Expertise
-          </p>
-
-          @for (item of expertise; track item.title) {
-            <div
-              class="relative z-10 flex items-center justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-gray-200 dark:border-white/10 bg-surface-elevated px-8 py-5"
-            >
-              <div
-                class="absolute right-0 top-0 -z-0 h-20 w-20 rounded-bl-[4rem] bg-gray-50 dark:bg-white/5"
-                aria-hidden="true"
-              ></div>
-              <span class="z-10 min-w-0">
-                <span class="block text-2xl font-black leading-tight dark:text-white">{{
-                  item.title
-                }}</span>
-                <span class="mt-1 block text-sm text-gray-600 dark:text-gray-400">{{
-                  item.detail
-                }}</span>
-              </span>
-              <!-- shrink-0 keeps this square; without it the flex row squashes it
-                   into a sliver next to the longer titles. -->
-              <span
-                class="z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-black dark:bg-white text-white dark:text-black"
-                aria-hidden="true"
+    <h3 class="mb-5 mt-12 text-xl font-black dark:text-white">Skills</h3>
+    <dl class="grid gap-x-10 gap-y-4 sm:grid-cols-[9rem_1fr]">
+      @for (group of skillGroups; track group.name) {
+        <dt class="pt-1 text-lg font-bold text-gray-900 dark:text-white">{{ group.name }}</dt>
+        <dd>
+          <ul class="flex list-none flex-wrap gap-2">
+            @for (skill of group.skills; track skill) {
+              <li
+                class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-surface-elevated px-2.5 py-1 text-base font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
               >
-                <span class="material-symbols-outlined text-2xl">{{ item.icon }}</span>
-              </span>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
+                <app-tech-icon [name]="skill" />{{ skill }}
+              </li>
+            }
+          </ul>
+        </dd>
+      }
+    </dl>
   </div>
 </section>

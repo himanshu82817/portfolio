@@ -4,13 +4,18 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "fetch:activity": "node scripts/fetch-activity.mjs",
+    "prebuild": "npm run fetch:activity",
+    "prebuild:staging": "npm run fetch:activity",
     "build": "ng build",
-    "postbuild": "npm run check:dist",
-    "build:staging": "ng build --configuration production,staging",
+    "postbuild": "npm run finish:dist && npm run check:dist",
+    "build:staging": "ng build --configuration production,staging && npm run finish:dist",
+    "finish:dist": "node scripts/finish-dist.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "ng test --watch=false --browsers=ChromeHeadless"
+    "test:scripts": "node --test scripts/fetch-activity.test.mjs",
+    "test:ci": "npm run test:scripts && ng test --watch=false --browsers=ChromeHeadless"
   },
   "private": true,
   "dependencies": {
@@ -21,10 +26,13 @@
     "@angular/forms": "^19.2.0",
     "@angular/platform-browser": "^19.2.0",
     "@angular/platform-browser-dynamic": "^19.2.0",
+    "@angular/platform-server": "^19.2.0",
     "@angular/router": "^19.2.0",
+    "@angular/ssr": "^19.2.11",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/forms": "^0.5.10",
     "rxjs": "~7.8.0",
+    "simple-icons": "^16.41.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },

@@ -1,81 +1,54 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 
+import { SITE } from '../../../../core/site.config';
 import { ContactComponent } from './contact.component';
 
 describe('ContactComponent', () => {
   let fixture: ComponentFixture<ContactComponent>;
-  let component: ContactComponent;
+  let el: HTMLElement;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ContactComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    }).compileComponents();
-
+    await TestBed.configureTestingModule({ imports: [ContactComponent] }).compileComponents();
     fixture = TestBed.createComponent(ContactComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
+    el = fixture.nativeElement;
   });
 
-  it('starts invalid and does not submit an empty form', async () => {
-    expect(component.form.valid).toBeFalse();
-
-    await component.onSubmit();
-
-    expect(component.state())
-      .withContext('an empty form must not report success')
-      .toBe('idle');
-    expect(component.form.controls.name.touched)
-      .withContext('submitting should surface the validation errors')
-      .toBeTrue();
+  it('is a section of the home page that the nav can scroll to', () => {
+    const section = el.querySelector('section#contact');
+    expect(section).withContext('the nav links to /#contact').toBeTruthy();
+    expect(section!.querySelector('h2')).withContext('the home page has the only h1').toBeTruthy();
+    expect(el.querySelector('h1')).toBeNull();
   });
 
-  it('rejects a malformed email address', () => {
-    component.form.patchValue({ email: 'not-an-email' });
-    expect(component.form.controls.email.valid).toBeFalse();
+  it('offers email and phone as real links with the address as their text', () => {
+    const mail = el.querySelector<HTMLAnchorElement>(`a[href="mailto:${SITE.email}"]`);
+    const tel = el.querySelector<HTMLAnchorElement>(`a[href="tel:${SITE.phone}"]`);
 
-    component.form.patchValue({ email: 'jane@example.com' });
-    expect(component.form.controls.email.valid).toBeTrue();
+    expect(mail).toBeTruthy();
+    expect(mail!.textContent).toContain(SITE.email);
+    expect(tel).toBeTruthy();
+    expect(tel!.textContent).toContain(SITE.phone);
   });
 
-  it('requires a message of real length', () => {
-    component.form.patchValue({ message: 'hi' });
-    expect(component.form.controls.message.valid).toBeFalse();
-
-    component.form.patchValue({ message: 'A message with actual substance.' });
-    expect(component.form.controls.message.valid).toBeTrue();
+  it('says how to get in touch without advertising a job search', () => {
+    expect(el.textContent).not.toMatch(/open to|roles|relocat|hire/i);
   });
 
-  it('associates every visible label with its input', () => {
-    const el: HTMLElement = fixture.nativeElement;
-
-    for (const id of ['contact-name', 'contact-email', 'contact-message']) {
-      const field = el.querySelector(`#${id}`);
-      const label = el.querySelector(`label[for="${id}"]`);
-      expect(field).withContext(`${id} field should exist`).toBeTruthy();
-      expect(label).withContext(`${id} needs an associated label`).toBeTruthy();
+  it('opens every link that leaves the site in a new tab', () => {
+    const external = Array.from(el.querySelectorAll<HTMLAnchorElement>('a')).filter(
+      a => !/^(mailto|tel):/.test(a.getAttribute('href') ?? '')
+    );
+    expect(external.length).toBeGreaterThan(1);
+    for (const link of external) {
+      expect(link.target).withContext(link.href).toBe('_blank');
+      expect(link.rel).withContext(link.href).toContain('noopener');
     }
   });
 
-  it('silently drops honeypot submissions without sending', async () => {
-    component.form.patchValue({
-      name: 'Spam Bot',
-      email: 'bot@example.com',
-      message: 'Buy cheap widgets right now please.',
-      website: 'http://spam.example',
-    });
-
-    await component.onSubmit();
-
-    // Reports success to the bot, but never reached the transport.
-    expect(component.state()).toBe('success');
-  });
-
-  it('shows a field error only after the field is touched', () => {
-    expect(component.showError('name')).toBeFalse();
-    component.form.controls.name.markAsTouched();
-    expect(component.showError('name')).toBeTrue();
+  it('links the profiles that corroborate who this is', () => {
+    const hrefs = Array.from(el.querySelectorAll<HTMLAnchorElement>('a')).map(a => a.href);
+    expect(hrefs).toContain(SITE.social.linkedin);
+    expect(hrefs).toContain(SITE.social.github);
   });
 });

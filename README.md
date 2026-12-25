@@ -27,11 +27,10 @@ Node is pinned in `.nvmrc` (20.19.0). Run `nvm use` before installing.
 
 ## Before you deploy — two things to set
 
-The production origin, `https://himanshusehlangia.dev`, is written in four places:
+The production origin, `https://himanshusehlangia.dev`, is written in three places:
 `siteUrl` in [`src/app/core/site.config.ts`](src/app/core/site.config.ts),
-`src/index.html` (canonical + `og:*` + JSON-LD), `public/robots.txt` and
-`public/sitemap.xml` — change all four together. Canonical URLs *inside* the running
-app are derived from `window.location.origin`, so only the static tags carry it.
+`src/index.html` (`og:image` + JSON-LD) and `public/robots.txt` — change all three
+together. Canonical URLs and `sitemap.xml` are generated from `siteUrl`.
 
 1. **Your résumé.** `public/resume.pdf` is what the Résumé button downloads; replace the
    file to update it. If `resumeUrl` in `site.config.ts` is set to `null`, the button is
@@ -58,6 +57,57 @@ sudo nginx -t && sudo systemctl reload nginx
 
 The deploy also writes a `404.html` copy of `index.html`, which covers static hosts
 that use that convention instead.
+
+### Technology logos
+
+Wherever the site names a platform, tool or language — skills, experience tags, the
+heatmap cards, project and case-study stacks, contact links — `<app-tech-icon>` draws
+its logo beside the name. The logos come from the `simple-icons` package (only the
+ones imported in `src/app/shared/tech/tech-icons.ts` are bundled), matched against
+the name as it is written, so "NestJS 11" needs no renaming. A practice such as
+"REST APIs" has no logo and gets none; to give a new technology one, add a rule to
+that file.
+
+### Activity heatmaps
+
+The Consistency section of the home page draws a year of GitHub contributions and of
+LeetCode submissions. `scripts/fetch-activity.mjs` runs before every build and rewrites
+`src/app/features/portfolio/activity/activity.data.json` from the two public profile
+pages; neither needs a login or a key. Each card also shows figures from the same
+source: for GitHub, active days, streaks and the busiest day, counted from the calendar,
+and the main languages of the public repositories;
+for LeetCode, problems solved by difficulty, contest rating and standing, badges and
+most solved topics. The LeetCode standing in the hero and the About
+paragraph is read from that data too, so it is never a figure typed in by hand. The page is therefore as current as its last
+build, and the production deploy also runs nightly on a schedule so that is never more
+than a day.
+
+The script never fails a build. If a source cannot be reached, or its answer does not
+look like a calendar, the committed copy of the data is used and the reason is printed
+in the build log. LeetCode has no official public API, so that is the source more
+likely to change; `npm run test:scripts` covers both parsers.
+
+### Pages, prerendering and search
+
+The site is one home page (hero, about, experience, selected work, contact) plus
+`/projects`, one page per case study and, once a post is published, `/writing`.
+`/about`, `/experience` and `/contact` redirect to the matching section of the home
+page.
+
+Every page is prerendered at build time (`outputMode: "static"` in `angular.json`,
+routes in `src/app/app.routes.server.ts`), so `dist/portfolio/browser` holds real HTML
+for each one — `projects/lifeboard/index.html` and so on — with its own title,
+description, canonical link, social tags and structured data, set by
+[`SeoService`](src/app/core/services/seo.service.ts) from the route's `data.seo`.
+After the build, `scripts/finish-dist.mjs` writes `sitemap.xml` from the pages that
+were built.
+
+**The nginx config has to match.** `deploy/nginx.conf` serves each page's own file
+(`try_files $uri $uri/index.html`), redirects the three old paths, and answers an
+unknown address with a real 404. A server still running the older config keeps
+working, but serves the home page's HTML at every address until the script starts —
+which is what a crawler would read. Reinstall the config on the VM after deploying
+this (the three commands above).
 
 > **Known gap:** the deploy copies files into `/var/www/html` but never removes them,
 > so hashed bundles from old releases accumulate. There is a commented-out cleanup
@@ -96,7 +146,6 @@ src/app/
     site.config.ts            Single source of truth: name, contact, links, career start
     services/theme.service.ts Owns the `dark` class on <html>
     services/seo.service.ts   Per-route title, description, canonical, OG tags
-  shared/backdrop/            Theme backdrop: the dark-mode WebGL black hole, as a still frame
   shared/components/          Navbar, footer
   features/portfolio/         One component per route, plus the case studies
   features/writing/           Blog posts as typed data, with a draft flag per post
@@ -122,15 +171,13 @@ system) theme before the first paint. `ThemeService` uses identical resolution l
 touched the toggle keeps following their OS.
 
 **Backdrop.** Light mode is the sketchbook the portrait is drawn on, and dark mode is the
-sky those doodles are of. Both are deliberately quiet, because the page is for reading:
-nothing in the backdrop moves and nothing in it reacts to the pointer. The static layers
-are plain CSS on `<body>` (`.site-backdrop` in `src/styles.css`), so they paint before
-Angular boots — a trace of paper grain with doodles only in the left and right margins
-(none below the `md` breakpoint), or one sparse layer of stars. `shared/backdrop/` adds
-the one thing that needs script: in dark mode a framework-free WebGL black hole
-(`black-hole.ts`), drawn as a single still frame behind a veil in the page colour. It
-calibrates its resolution against the GPU once the page has settled, and falls back to
-the CSS star field wherever WebGL is unavailable or software-rendered.
+same sketchbook at night. Both are deliberately quiet, because the page is for reading:
+nothing in the backdrop moves and nothing in it reacts to the pointer. It is plain CSS
+on `<body>` (`.site-backdrop` in `src/styles.css`) with no script at all, so it paints
+before Angular boots — a trace of paper grain with ink doodles in the left and right
+margins, or one sparse layer of stars with the same doodles in chalk. On a phone,
+where there are no margins, the doodles run faintly behind the text. Dark mode used to draw a WebGL black hole on a
+canvas; it was replaced by the sketch so both themes share one piece of artwork.
 
 **Routing.** Every route is lazy-loaded via `loadComponent`. Route `data.seo` drives
 the document title and meta description. A `**` route renders a real 404 page.
@@ -185,17 +232,17 @@ the dev site, with a draft banner, and are absent from a production bundle.
 
 While no post is published, a production build has no Writing link in the navbar and
 `/writing` renders the 404 page. To publish a post: set `published: true` in its
-`posts/<slug>.meta.ts`, move its entry from `drafts.development.ts` to `published.ts`,
-and add its URL to `public/sitemap.xml`. A unit test fails if the flag and the barrel
+`posts/<slug>.meta.ts` and move its entry from `drafts.development.ts` to `published.ts`.
+The sitemap picks it up at the next build. A unit test fails if the flag and the barrel
 disagree.
 
 ## Testing
 
 Unit tests run in headless Chrome via Karma + Jasmine. They cover the theme service's
-persistence and OS-preference behaviour, contact form validation and the honeypot, the
-navbar's accessibility contract (accessible names, `aria-current`, decorative icons
-hidden), that the backdrop stays still and ignores the pointer, and the derived
-years-of-experience calculation.
+persistence and OS-preference behaviour, the per-page search metadata, the home page's
+heading structure, the navbar's accessibility contract (accessible names,
+`aria-current`, decorative icons hidden), and the derived years-of-experience
+calculation.
 
 ```bash
 npm run test:ci
@@ -206,11 +253,6 @@ and on `master`. Deployment is a separate workflow gated on the same checks.
 
 ## Known follow-ups
 
-- **Social preview image.** `og:image` points at `profile.webp`, which is portrait.
-  A dedicated 1200×630 card would render better on LinkedIn and X.
-- **Prerendering.** The site is client-rendered, so crawlers that don't execute JS see
-  only the `<noscript>` block. Enabling Angular's static prerendering (`outputMode:
-  "static"`) would give each route real HTML.
 - **Hero image weight.** `profile.webp` is ~320 KB at 1696×2528 for a box that renders
   around 358 px wide. Re-encoding at 720w/1080w with a `srcset` would cut most of it.
 - **Root font size.** `html { font-size: 80% }` in `styles.css` means every Tailwind

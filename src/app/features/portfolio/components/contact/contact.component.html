@@ -1,235 +1,74 @@
-<section class="relative px-6 py-24" id="contact">
-  <div
-    class="pointer-events-none absolute bottom-10 left-10 hidden text-tertiary/20 dark:text-tertiary/10 lg:block"
-    aria-hidden="true"
-  >
-    <svg width="120" height="120" viewBox="0 0 24 24" fill="currentColor">
-      <circle cx="12" cy="12" r="10"></circle>
-    </svg>
-  </div>
-
-  <div class="mx-auto max-w-4xl">
+<section class="px-6 py-16" id="contact" aria-labelledby="contact-h">
+  <div class="mx-auto max-w-5xl">
     <div
-      class="relative overflow-hidden rounded-[3.5rem] border border-transparent dark:border-white/10 bg-secondary-container p-8 text-center transition-colors md:p-16 md:text-left"
+      class="rounded-[2rem] border border-transparent bg-secondary-container p-8 dark:border-white/10 md:p-12"
     >
-      <div
-        class="absolute right-0 top-0 h-80 w-80 -translate-y-1/2 translate-x-1/2 rounded-full bg-primary/30 dark:bg-primary/10 blur-3xl"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="absolute bottom-0 left-0 h-80 w-80 -translate-x-1/2 translate-y-1/2 rounded-full bg-tertiary/10 blur-3xl"
-        aria-hidden="true"
-      ></div>
+      <h2 id="contact-h" class="mb-4 text-3xl font-black dark:text-white md:text-4xl">
+        Contact
+      </h2>
+      <p class="max-w-2xl text-xl leading-relaxed text-gray-700 dark:text-gray-200">
+        Email is the quickest way to reach me. I’m based in {{ site.locality }} (IST) and
+        usually reply within a couple of days.
+      </p>
 
-      <div class="relative z-10 grid items-start gap-12 md:grid-cols-2">
-        <div>
-          <p
-            class="mb-6 inline-flex items-center gap-2 rounded-full border border-black/10 dark:border-white/20 bg-white/50 dark:bg-white/10 px-3 py-1"
+      <!-- Plain text links, not inside .no-select: the email and phone number are the
+           two things a recruiter most needs to be able to select and copy. -->
+      <ul class="mt-8 grid list-none gap-4 sm:grid-cols-2">
+        <li>
+          <a
+            [href]="'mailto:' + site.email"
+            class="flex items-center gap-4 rounded-[1.5rem] bg-white/60 p-4 transition-shadow duration-300 hover:shadow-elevation-1 dark:bg-black/20"
           >
             <span
-              class="h-2 w-2 rounded-full bg-black dark:bg-primary"
+              class="flex rounded-full bg-black p-3 text-white dark:bg-white dark:text-black"
               aria-hidden="true"
-            ></span>
-            <span class="text-xs font-bold uppercase tracking-wider dark:text-white"
-              >Contact</span
             >
-          </p>
-
-          <h1 class="mb-6 text-4xl font-black dark:text-white md:text-5xl">
-            Let’s Work Together
-          </h1>
-          <p class="mb-4 text-lg font-medium text-gray-700 dark:text-gray-300">
-            Open to remote senior backend engineering roles. Based in
-            {{ site.locality }} (IST).
-          </p>
-          <p class="mb-8 text-sm text-gray-600 dark:text-gray-400">
-            I usually reply within a couple of days.
-          </p>
-
-          <!-- Not inside .no-select — these are the two things a recruiter most
-               needs to be able to select and copy. -->
-          <div class="flex flex-col gap-4">
-            <a
-              [href]="'mailto:' + site.email"
-              class="group flex items-center gap-4 rounded-[1.5rem] border border-transparent dark:border-white/5 bg-white/60 dark:bg-black/20 p-4 transition-all duration-300 hover:bg-white dark:hover:bg-black/40"
+              <span class="material-symbols-outlined text-xl">mail</span>
+            </span>
+            <span class="break-all text-lg font-bold dark:text-white">{{ site.email }}</span>
+          </a>
+        </li>
+        <li>
+          <a
+            [href]="'tel:' + site.phone"
+            class="flex items-center gap-4 rounded-[1.5rem] bg-white/60 p-4 transition-shadow duration-300 hover:shadow-elevation-1 dark:bg-black/20"
+          >
+            <span
+              class="flex rounded-full bg-black p-3 text-white dark:bg-white dark:text-black"
+              aria-hidden="true"
             >
-              <span
-                class="flex rounded-full bg-black dark:bg-white p-3 text-white dark:text-black transition-transform group-hover:scale-110"
-                aria-hidden="true"
-              >
-                <span class="material-symbols-outlined text-xl">mail</span>
-              </span>
-              <span class="break-all text-lg font-bold dark:text-white">{{
-                site.email
-              }}</span>
-            </a>
+              <span class="material-symbols-outlined text-xl">call</span>
+            </span>
+            <span class="text-lg font-bold dark:text-white">{{ site.phone }}</span>
+          </a>
+        </li>
+      </ul>
 
-            <a
-              [href]="'tel:' + site.phone"
-              class="group flex items-center gap-4 rounded-[1.5rem] border border-transparent dark:border-white/5 bg-white/60 dark:bg-black/20 p-4 transition-all duration-300 hover:bg-white dark:hover:bg-black/40"
-            >
-              <span
-                class="flex rounded-full bg-black dark:bg-white p-3 text-white dark:text-black transition-transform group-hover:scale-110"
-                aria-hidden="true"
-              >
-                <span class="material-symbols-outlined text-xl">call</span>
-              </span>
-              <span class="text-lg font-bold dark:text-white">{{ site.phone }}</span>
-            </a>
-          </div>
-        </div>
-
-        <div
-          class="rounded-[2.5rem] border border-white/50 dark:border-white/10 bg-surface-elevated p-8 text-left shadow-lg"
+      <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg">
+        <a
+          [href]="site.social.linkedin"
+          target="_blank"
+          rel="me noopener noreferrer"
+          class="inline-flex items-center gap-2 font-bold text-gray-900 underline underline-offset-4 dark:text-white"
+          ><app-tech-icon name="LinkedIn" />LinkedIn<span class="sr-only"> (opens in a new tab)</span></a
         >
-          @if (state() === 'success') {
-            <div class="flex flex-col items-center gap-4 py-8 text-center" role="status">
-              <span
-                class="flex size-14 items-center justify-center rounded-full bg-primary/20 text-green-700 dark:text-primary"
-                aria-hidden="true"
-              >
-                <span class="material-symbols-outlined text-3xl">check_circle</span>
-              </span>
-              <h2 class="text-xl font-bold dark:text-white">
-                @if (usesMailtoFallback) {
-                  Your email client should be open
-                } @else {
-                  Message sent
-                }
-              </h2>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
-                @if (usesMailtoFallback) {
-                  If nothing happened, email me directly at {{ site.email }}.
-                } @else {
-                  Thanks for reaching out — I’ll get back to you shortly.
-                }
-              </p>
-              <button
-                type="button"
-                (click)="reset()"
-                class="text-sm font-bold text-tertiary underline underline-offset-4"
-              >
-                Send another
-              </button>
-            </div>
-          } @else {
-            <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="space-y-5">
-              <!-- Honeypot: off-screen and untabbable, so only bots find it. -->
-              <div class="sr-only" aria-hidden="true">
-                <label for="contact-website">Leave this field empty</label>
-                <input
-                  id="contact-website"
-                  type="text"
-                  formControlName="website"
-                  tabindex="-1"
-                  autocomplete="off"
-                />
-              </div>
-
-              <div class="space-y-1">
-                <label
-                  for="contact-name"
-                  class="ml-4 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400"
-                  >Name</label
-                >
-                <input
-                  id="contact-name"
-                  type="text"
-                  formControlName="name"
-                  autocomplete="name"
-                  placeholder="Jane Doe"
-                  [attr.aria-invalid]="showError('name')"
-                  [attr.aria-describedby]="showError('name') ? 'contact-name-error' : null"
-                  class="w-full rounded-2xl border-none bg-gray-50 dark:bg-white/5 px-6 py-4 font-medium placeholder:text-gray-400 dark:text-white transition-all focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-tertiary"
-                />
-                @if (showError('name')) {
-                  <p id="contact-name-error" class="ml-4 text-xs font-medium text-red-600 dark:text-red-400">
-                    Please tell me your name.
-                  </p>
-                }
-              </div>
-
-              <div class="space-y-1">
-                <label
-                  for="contact-email"
-                  class="ml-4 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400"
-                  >Email</label
-                >
-                <input
-                  id="contact-email"
-                  type="email"
-                  formControlName="email"
-                  autocomplete="email"
-                  placeholder="jane@example.com"
-                  [attr.aria-invalid]="showError('email')"
-                  [attr.aria-describedby]="showError('email') ? 'contact-email-error' : null"
-                  class="w-full rounded-2xl border-none bg-gray-50 dark:bg-white/5 px-6 py-4 font-medium placeholder:text-gray-400 dark:text-white transition-all focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-tertiary"
-                />
-                @if (showError('email')) {
-                  <p id="contact-email-error" class="ml-4 text-xs font-medium text-red-600 dark:text-red-400">
-                    That doesn’t look like a valid email address.
-                  </p>
-                }
-              </div>
-
-              <div class="space-y-1">
-                <label
-                  for="contact-message"
-                  class="ml-4 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400"
-                  >Message</label
-                >
-                <textarea
-                  id="contact-message"
-                  formControlName="message"
-                  rows="4"
-                  placeholder="Tell me about the role or the project..."
-                  [attr.aria-invalid]="showError('message')"
-                  [attr.aria-describedby]="
-                    showError('message') ? 'contact-message-error' : null
-                  "
-                  class="w-full resize-none rounded-2xl border-none bg-gray-50 dark:bg-white/5 px-6 py-4 font-medium placeholder:text-gray-400 dark:text-white transition-all focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-tertiary"
-                ></textarea>
-                @if (showError('message')) {
-                  <p id="contact-message-error" class="ml-4 text-xs font-medium text-red-600 dark:text-red-400">
-                    A little more detail, please — at least 10 characters.
-                  </p>
-                }
-              </div>
-
-              @if (state() === 'error') {
-                <p
-                  role="alert"
-                  class="flex items-start gap-2 rounded-2xl bg-red-50 dark:bg-red-500/10 p-4 text-sm font-medium text-red-700 dark:text-red-300"
-                >
-                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true"
-                    >error</span
-                  >
-                  {{ errorMessage() }}
-                </p>
-              }
-
-              <button
-                type="submit"
-                [disabled]="state() === 'submitting'"
-                class="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-4 font-bold text-on-primary transition-all hover:-translate-y-1 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
-              >
-                @if (state() === 'submitting') {
-                  Sending…
-                } @else {
-                  Send Message
-                  <span class="material-symbols-outlined" aria-hidden="true">send</span>
-                }
-              </button>
-
-              @if (usesMailtoFallback) {
-                <p class="text-center text-xs text-gray-500 dark:text-gray-500">
-                  This opens your email client with the message pre-filled.
-                </p>
-              }
-            </form>
-          }
-        </div>
-      </div>
+        <a
+          [href]="site.social.github"
+          target="_blank"
+          rel="me noopener noreferrer"
+          class="inline-flex items-center gap-2 font-bold text-gray-900 underline underline-offset-4 dark:text-white"
+          ><app-tech-icon name="GitHub" />GitHub<span class="sr-only"> (opens in a new tab)</span></a
+        >
+        @if (site.resumeUrl) {
+          <a
+            [href]="site.resumeUrl"
+            target="_blank"
+            rel="noopener"
+            class="font-bold text-gray-900 underline underline-offset-4 dark:text-white"
+            >Résumé (PDF)<span class="sr-only">, opens in a new tab</span></a
+          >
+        }
+      </p>
     </div>
   </div>
 </section>

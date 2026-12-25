@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 
-# The production origin — also in src/index.html, site.config.ts and sitemap.xml.
+# The production origin — also in src/index.html and site.config.ts. The sitemap
+# itself is written by scripts/finish-dist.mjs at build time.
 Sitemap: https://himanshusehlangia.dev/sitemap.xml

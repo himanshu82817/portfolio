@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { SITE } from '../../../../core/site.config';
 import { CaseStudy } from '../../case-studies/case-study.model';
 import { visibleCaseStudies } from '../../case-studies/registry';
+import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface Project {
   title: string;
@@ -24,7 +25,7 @@ interface Project {
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [NgClass, RouterLink],
+  imports: [NgClass, RouterLink, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './projects.component.html',
 })
@@ -94,7 +95,7 @@ export class ProjectsComponent {
       year: '2026',
       description:
         'The site you are reading. A statically built Angular application, designed to ' +
-        'be read: a still backdrop, one type scale, and case studies and posts kept as ' +
+        'be read: a still, sketched backdrop, one type scale, and case studies and posts kept as ' +
         'typed data.',
       highlights: [
         'Design tokens defined once as CSS custom properties, consumed by Tailwind and TypeScript',

@@ -1,54 +1,46 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SITE } from '../../../../core/site.config';
+
+import { SITE, yearsOfExperience } from '../../../../core/site.config';
+import { contestStanding } from '../../activity/activity.data';
+import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface SkillGroup {
   name: string;
   skills: string[];
 }
 
+/** The About section of the home page: one paragraph and the skills, as text. */
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './about.component.html',
 })
 export class AboutComponent {
   readonly site = SITE;
+  readonly years = yearsOfExperience();
+  /** From the fetched LeetCode profile; null leaves the sentence out. */
+  readonly contest = contestStanding();
 
   /**
-   * Grouped rather than one 28-item blob — a recruiter scanning for "does he do
-   * backend" can find the answer without reading every chip. Deliberately omits
-   * things that are assumed at this level (HTML, CSS) or that are not skills
-   * (VS Code).
+   * Grouped, so someone scanning for "does he do backend" finds the answer without
+   * reading every item. Leaves out what is assumed at this level (HTML, CSS) and
+   * what is not a skill (an editor).
    */
   readonly skillGroups: readonly SkillGroup[] = [
-    { name: 'Languages', skills: ['Go', 'TypeScript', 'JavaScript', 'C++', 'SQL'] },
+    { name: 'Languages', skills: ['TypeScript', 'JavaScript', 'Go', 'SQL', 'C++'] },
     {
       name: 'Backend',
       skills: [
-        'NestJS',
         'Node.js',
+        'NestJS',
         'REST APIs',
-        'WebSockets',
-        'WebRTC',
         'Microservices',
         'Event-driven architecture',
-      ],
-    },
-    {
-      name: 'Frontend & UI',
-      skills: [
-        'Angular',
-        'Signals',
-        'RxJS',
-        'NgRx',
-        'Tailwind CSS',
-        'React Native',
-        'Design systems',
-        'Accessibility',
-        'PWA & offline-first',
+        'WebSockets',
+        'WebRTC',
       ],
     },
     {
@@ -56,52 +48,29 @@ export class AboutComponent {
       skills: ['PostgreSQL', 'SQL Server', 'MongoDB', 'Redis', 'TypeORM'],
     },
     {
-      name: 'Streaming & media',
-      skills: ['RTMP', 'HLS', 'FFmpeg', 'MediaPipe'],
-    },
-    {
-      name: 'Cloud & tooling',
+      name: 'Cloud',
       skills: [
-        'Google Cloud Run',
-        'Pub/Sub',
+        'GCP Cloud Run',
+        'GCP Pub/Sub',
         'Cloud KMS',
         'Cloud Storage',
+        'AWS (EC2, S3, CloudFront)',
         'Docker',
         'GitHub Actions',
       ],
     },
     {
+      name: 'Front end',
+      skills: ['Angular', 'RxJS', 'NgRx', 'Tailwind CSS', 'PWA and offline-first'],
+    },
+    {
       name: 'Foundations',
       skills: [
-        'Data Structures & Algorithms',
-        'System Design (HLD & LLD)',
-        'OOP & Design Patterns',
-        'Distributed Systems',
+        'System design',
+        'Data structures and algorithms',
+        'Distributed systems',
         'Concurrency',
       ],
-    },
-  ];
-
-  readonly expertise = [
-    {
-      title: 'Backend & distributed systems',
-      detail: 'Workflow engines, event-driven services, concurrency.',
-      icon: 'dns',
-    },
-    {
-      title: 'Frontend & UI/UX',
-      detail: 'Angular, design systems, accessible and offline-first interfaces.',
-      icon: 'palette',
-    },
-    {
-      title: 'System design',
-      detail: 'Trade-offs written down: what was chosen, and what it cost.',
-      icon: 'architecture',
-    },
-    {
-      title: 'Algorithms',
-      detail: 'LeetCode Knight, top 2.71% in contest rating.',
-      icon: 'code',
     },
   ];
 }

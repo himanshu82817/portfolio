@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { SITE } from '../../../../core/site.config';
+import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface Highlight {
   /** Two or three words naming the thing — what a reader scanning the page lands on. */
@@ -25,16 +26,14 @@ interface Job {
 }
 
 /**
- * The page is a plain list, newest first. It used to be a zig-zag timeline with
- * a rail that lit up on scroll; that made the eye jump from side to side and
- * animated something on a page that is only there to be read. Each role is now
- * one card with the same shape: when and where on the left, what and how on the
- * right, and every highlight led by the thing it is about.
+ * The Experience section of the home page: a plain list, newest first. Each role
+ * is one card with the same shape — when and where on the left, what on the right.
+ * The two current roles carry highlights; the earlier ones are a sentence each.
  */
 @Component({
   selector: 'app-experience',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './experience.component.html',
 })
@@ -70,12 +69,6 @@ export class ExperienceComponent {
           detail:
             'NestJS and GCP Pub/Sub workers that automate collateral initiation, replacing ' +
             'manual credit-verification steps.',
-        },
-        {
-          lead: 'API design',
-          detail:
-            'The REST layer for the pipeline, with a weighted round-robin distributor that ' +
-            'allocates valuation tasks across external agencies.',
         },
         {
           lead: 'Front end',
@@ -126,21 +119,10 @@ export class ExperienceComponent {
       company: 'iTech Mission Pvt. Ltd.',
       period: 'Sep 2022 – Aug 2023',
       terms: 'Full-time · Delhi',
-      summary: 'Real-time dashboards, and the front-end architecture underneath them.',
-      highlights: [
-        {
-          lead: 'Real-time analytics',
-          detail:
-            'A WebSocket pipeline streaming 10,000+ live data points with sub-second updates, ' +
-            'without blocking the browser’s main thread.',
-        },
-        {
-          lead: 'UI architecture',
-          detail:
-            'Led the migration of tightly coupled legacy UI codebases to a decoupled component ' +
-            'architecture.',
-        },
-      ],
+      summary:
+        'Built a WebSocket pipeline streaming 10,000+ live data points with sub-second ' +
+        'updates, and led the move from legacy UI code to a decoupled component architecture.',
+      highlights: [],
       tags: ['WebSockets', 'TypeScript', 'Angular', 'Data visualisation'],
     },
     {
@@ -148,25 +130,10 @@ export class ExperienceComponent {
       company: 'Almondz Global Securities Ltd.',
       period: 'Jun 2021 – Sep 2022',
       terms: 'Full-time · Delhi',
-      summary: 'Internal platforms for financial teams, built end to end.',
-      highlights: [
-        {
-          lead: 'Learning platform',
-          detail:
-            'A Learning Management System from the ground up, with strict role-based access ' +
-            'control and data isolation between teams.',
-        },
-        {
-          lead: 'Reporting',
-          detail:
-            'Optimised complex SQL queries and schema design for reports over large ' +
-            'operational datasets.',
-        },
-        {
-          lead: 'Component library',
-          detail: 'Reusable components that standardised the UI across three internal applications.',
-        },
-      ],
+      summary:
+        'Built a Learning Management System from the ground up with role-based access ' +
+        'control, and optimised SQL reporting over large operational datasets.',
+      highlights: [],
       tags: ['Node.js', 'SQL', 'RBAC', 'Angular'],
     },
   ];

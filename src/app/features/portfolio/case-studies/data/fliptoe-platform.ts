@@ -514,7 +514,7 @@ export const FLIPTOE_PLATFORM: CaseStudy = {
   openQuestions: [],
 
   seo: {
-    title: 'Fliptoe — case study',
+    title: 'Fliptoe: Go real-time backend case study',
     description:
       'Designing idempotent call and gift settlement across a Go realtime hub and a Node.js ' +
       'system of record, and keeping one goroutine routing for every user.',

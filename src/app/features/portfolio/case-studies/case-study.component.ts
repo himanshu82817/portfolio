@@ -11,11 +11,12 @@ import { RouterLink } from '@angular/router';
 import { ArchitectureDiagramComponent } from './architecture-diagram.component';
 import { CaseStudy, Metric, OWNERSHIP_LABEL, Ownership } from './case-study.model';
 import { findCaseStudy, nextCaseStudy } from './registry';
+import { TechIconComponent } from '../../../shared/tech/tech-icon.component';
 
 @Component({
   selector: 'app-case-study',
   standalone: true,
-  imports: [NgClass, RouterLink, ArchitectureDiagramComponent],
+  imports: [NgClass, RouterLink, ArchitectureDiagramComponent, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './case-study.component.html',
 })
