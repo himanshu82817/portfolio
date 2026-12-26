@@ -3,13 +3,12 @@
        stack and are a screen each: the wrapper around a card is that screen, and
        from lg it dissolves (`contents`) so the heading and the cards are laid out
        directly by the grid. -->
-  <section class="band lg:snap-screen lg:px-6" id="activity" aria-labelledby="activity-h">
+  <section class="lg:snap-screen lg:px-6" id="activity" aria-labelledby="activity-h">
     <div class="mx-auto grid w-full max-w-5xl lg:grid-cols-2 lg:gap-x-5">
       @for (panel of panels; track panel.name; let first = $first) {
         <div class="max-lg:snap-screen max-lg:px-6 lg:contents">
           @if (first) {
             <div class="lg:col-span-2">
-              <app-section-label index="03" />
               <h2
                 id="activity-h"
                 class="mb-5 text-3xl font-black dark:text-white md:text-4xl lg:mb-8"
@@ -18,7 +17,7 @@
               </h2>
             </div>
           } @else {
-            <app-section-label class="lg:hidden" index="03" text="Consistency" />
+            <app-section-label class="lg:hidden" text="Consistency" />
           }
           <article
             class="rounded-[1.75rem] border border-gray-100 bg-surface-elevated p-5 shadow-elevation-1 dark:border-white/10 md:p-7"

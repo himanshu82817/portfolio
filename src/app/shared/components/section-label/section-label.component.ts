@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * The small numbered label above a home page section: "02 —", or on a section's
- * later screens "02 — Experience", so a screen that does not carry the section's
- * heading still says where the reader is.
+ * The small label at the top of a home page screen that continues a section but
+ * does not show its heading — the Skills screen on a phone says "About", the
+ * second half of a role says "Experience" — so every screen says where the
+ * reader is. A section's first screen has the heading itself and no label.
  *
- * Hidden from assistive technology: the section's own heading already names it,
- * and a screen reader has no use for "02". The numbers follow the order the
- * sections are written in on the home page (About is 01).
+ * Hidden from assistive technology: the section's heading already names it once,
+ * and hearing it again on every screen would be noise.
  */
 @Component({
   selector: 'app-section-label',
@@ -18,16 +18,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <p
       class="mb-3 flex items-center gap-3 text-sm font-bold uppercase tracking-[0.2em] text-gray-600 dark:text-gray-400"
     >
-      <span class="text-tertiary">{{ index() }}</span>
       <span class="h-px w-8 bg-current opacity-40"></span>
-      @if (text(); as t) {
-        <span>{{ t }}</span>
-      }
+      <span>{{ text() }}</span>
     </p>
   `,
 })
 export class SectionLabelComponent {
-  readonly index = input.required<string>();
-  /** The section's name, on screens that do not show its heading. */
-  readonly text = input<string>();
+  /** The name of the section this screen belongs to. */
+  readonly text = input.required<string>();
 }

@@ -9,6 +9,8 @@
  * The channels are stored space-separated (`57 224 121`) rather than as hex so the
  * `<alpha-value>` placeholder keeps working: `bg-primary/20` still compiles.
  */
+const plugin = require('tailwindcss/plugin');
+
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 module.exports = {
@@ -63,5 +65,15 @@ module.exports = {
       },
     },
   },
-  plugins: [require('@tailwindcss/forms'), require('@tailwindcss/container-queries')],
+  plugins: [
+    require('@tailwindcss/forms'),
+    require('@tailwindcss/container-queries'),
+    /* `short:` — a viewport that is short as well as wide: a 13-inch laptop, or a
+       larger one with the browser's toolbars showing. `lg:short:` lets a home page
+       screen tighten its spacing there so it still fits one viewport.
+       A variant, not an entry under `screens`: a screen defined by anything but a
+       plain min-width switches off Tailwind's `max-md:` / `max-lg:` variants,
+       which the home page's phone layout is built on. */
+    plugin(({ addVariant }) => addVariant('short', '@media (max-height: 800px)')),
+  ],
 };

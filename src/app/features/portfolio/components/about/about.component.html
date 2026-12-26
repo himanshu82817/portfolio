@@ -1,9 +1,8 @@
 <!-- One screen from md up. On a phone the paragraph and the skills do not fit
      one screen together, so each is a screen of its own there. -->
-<section class="band md:snap-screen md:px-6" id="about" aria-labelledby="about-h">
+<section class="md:snap-screen md:px-6" id="about" aria-labelledby="about-h">
   <div class="mx-auto w-full max-w-5xl">
     <div class="max-md:snap-screen max-md:px-6">
-      <app-section-label index="01" />
       <h2 id="about-h" class="mb-6 text-3xl font-black dark:text-white md:text-4xl">About</h2>
 
       <p class="max-w-3xl text-xl leading-relaxed text-gray-700 dark:text-gray-200">
@@ -24,7 +23,7 @@
     </div>
 
     <div class="max-md:snap-screen max-md:px-6">
-      <app-section-label class="md:hidden" index="01" text="About" />
+      <app-section-label class="md:hidden" text="About" />
       <h3 class="mb-2 text-xl font-black dark:text-white md:mb-5 md:mt-10">Skills</h3>
       <dl class="grid gap-x-10 gap-y-1 sm:grid-cols-[9rem_1fr] md:gap-y-4">
         @for (group of skillGroups; track group.name) {
