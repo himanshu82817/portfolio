@@ -1,27 +1,27 @@
-<section
-  class="relative flex min-h-[90vh] flex-col justify-center overflow-hidden px-6 pb-16 pt-10"
-  aria-labelledby="hero-h"
->
-  <div class="mx-auto grid w-full max-w-7xl items-center gap-12 md:grid-cols-2">
+<!-- The first of the home page's screens (see "Home page screens" in styles.css).
+     On a phone everything is drawn tighter, and the portrait becomes a small
+     round one above the name, so the whole introduction is on one screen. -->
+<section class="snap-screen relative overflow-hidden px-6" aria-labelledby="hero-h">
+  <div class="mx-auto grid w-full max-w-7xl items-center gap-5 md:grid-cols-2 md:gap-12">
     <!-- Text first in the DOM so screen readers and crawlers meet the name before
          the portrait; md:order-* preserves the original desktop arrangement. -->
-    <div class="z-10 flex flex-col items-start gap-8 md:order-first">
+    <div class="z-10 flex flex-col items-start gap-5 md:order-first md:gap-8">
       <h1
         id="hero-h"
-        class="font-display text-5xl font-black leading-[1.05] tracking-tight text-gray-900 dark:text-gray-100 md:text-6xl"
+        class="font-display text-4xl font-black leading-[1.05] tracking-tight text-gray-900 dark:text-gray-100 md:text-6xl"
       >
         {{ site.name }}
-        <span class="mt-3 block text-2xl font-bold text-tertiary md:text-3xl"
+        <span class="mt-2 block text-xl font-bold text-tertiary md:mt-3 md:text-3xl"
           >{{ site.role }} · {{ site.stack }}</span
         >
       </h1>
 
       <p
-        class="max-w-lg text-xl font-medium leading-relaxed text-gray-600 dark:text-gray-300"
+        class="max-w-lg text-lg font-medium leading-relaxed text-gray-600 dark:text-gray-300 md:text-xl"
       >
-        I build backend systems for fintech and real-time products: loan workflow
-        engines, event-driven services on GCP and live video in Go. I also build the
-        Angular front ends on top;
+        I build backend systems for fintech and real-time products: loan workflow engines,
+        event-driven services on GCP and live video in Go. I also build the Angular front ends on
+        top;
         <a
           routerLink="/projects/lifeboard"
           class="font-bold text-tertiary underline underline-offset-4"
@@ -30,11 +30,11 @@
         is where the two meet.
       </p>
 
-      <div class="mt-2 flex flex-wrap gap-4">
+      <div class="flex flex-wrap gap-x-3 gap-y-2 md:mt-2 md:gap-4">
         <a
           routerLink="/"
           fragment="contact"
-          class="group flex items-center gap-2 rounded-2xl bg-primary px-8 py-4 text-base font-bold text-on-primary shadow-elevation-1 transition-all duration-300 hover:-translate-y-1 hover:shadow-elevation-3"
+          class="group flex items-center gap-2 rounded-2xl bg-primary px-5 py-3 md:px-8 md:py-4 text-base font-bold text-on-primary shadow-elevation-1 transition-all duration-300 hover:-translate-y-1 hover:shadow-elevation-3"
         >
           Get in touch
           <span
@@ -46,7 +46,7 @@
 
         <a
           routerLink="/projects"
-          class="flex items-center gap-2 rounded-2xl border border-outline/20 dark:border-white/10 bg-surface-elevated px-8 py-4 text-base font-bold text-gray-900 dark:text-white transition-all duration-300 hover:shadow-elevation-1"
+          class="flex items-center gap-2 rounded-2xl border border-outline/20 dark:border-white/10 bg-surface-elevated px-5 py-3 md:px-8 md:py-4 text-base font-bold text-gray-900 dark:text-white transition-all duration-300 hover:shadow-elevation-1"
         >
           Case studies
           <span class="material-symbols-outlined" aria-hidden="true">layers</span>
@@ -59,7 +59,7 @@
             [href]="site.resumeUrl"
             target="_blank"
             rel="noopener"
-            class="flex items-center gap-2 rounded-2xl px-8 py-4 text-base font-bold text-gray-700 dark:text-gray-200 underline-offset-4 transition-all duration-300 hover:underline"
+            class="flex items-center gap-2 rounded-2xl px-5 py-3 md:px-8 md:py-4 text-base font-bold text-gray-700 dark:text-gray-200 underline-offset-4 transition-all duration-300 hover:underline"
           >
             Résumé
             <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
@@ -70,7 +70,7 @@
 
       <!-- A list, not a <dl>: dt/dd can't be nested inside the wrapper divs this
            layout needs, and the value-above-label order would put dd before dt. -->
-      <ul class="mt-8 flex list-none gap-6">
+      <ul class="flex list-none gap-6 md:mt-8">
         @for (stat of stats; track stat.label; let last = $last) {
           <li class="flex items-center gap-3">
             <span
@@ -97,31 +97,36 @@
       </ul>
     </div>
 
-    <div class="relative flex items-center justify-center md:order-last lg:translate-x-10">
-      <div
-        class="group relative aspect-[4/5] w-full max-w-md overflow-hidden rounded-b-[3rem] rounded-t-[10rem] bg-surface-elevated shadow-elevation-3"
-      >
+    <!-- Second in the DOM, first on a phone's screen: there it is a row of the
+         small portrait and the location, above the name. From md up it is the
+         tall arched portrait with the location as a card over its corner. -->
+    <div
+      class="flex justify-start max-md:order-first md:order-last md:justify-center lg:translate-x-10"
+    >
+      <div class="relative flex items-center gap-4 md:block md:w-full md:max-w-md">
         <div
-          class="absolute inset-0 z-10 bg-gradient-to-t from-black/50 via-transparent to-transparent"
-        ></div>
-        <!-- LCP image: intrinsic dimensions reserve the box (no layout shift) and
+          class="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-surface-elevated shadow-elevation-2 md:aspect-[4/5] md:h-auto md:w-full md:rounded-b-[3rem] md:rounded-t-[10rem] md:shadow-elevation-3"
+        >
+          <div
+            class="absolute inset-0 z-10 bg-gradient-to-t from-black/50 via-transparent to-transparent max-md:hidden"
+          ></div>
+          <!-- LCP image: intrinsic dimensions reserve the box (no layout shift) and
              fetchpriority pulls it out of the default low-priority queue. -->
-        <img
-          src="/profile.webp"
-          alt="Portrait of {{ site.name }}"
-          width="1696"
-          height="2528"
-          fetchpriority="high"
-          decoding="async"
-          class="h-full w-full object-cover"
-        />
+          <img
+            src="/profile.webp"
+            alt="Portrait of {{ site.name }}"
+            width="1696"
+            height="2528"
+            fetchpriority="high"
+            decoding="async"
+            class="h-full w-full object-cover object-top"
+          />
+        </div>
         <p
-          class="absolute bottom-6 right-6 z-20 max-w-[180px] rounded-2xl border border-white/50 dark:border-white/10 bg-white/90 dark:bg-surface/90 p-4 shadow-lg backdrop-blur-md"
+          class="md:absolute md:bottom-6 md:right-6 md:z-20 md:max-w-[180px] md:rounded-2xl md:border md:border-white/50 md:bg-white/90 md:p-4 md:shadow-lg md:backdrop-blur-md md:dark:border-white/10 md:dark:bg-surface/90"
         >
           <span class="mb-1 flex items-center gap-2 text-tertiary">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true"
-              >location_on</span
-            >
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">location_on</span>
             <span class="text-xs font-bold uppercase tracking-wider">Located in</span>
           </span>
           <span class="block font-bold leading-tight text-gray-900 dark:text-white">{{

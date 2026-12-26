@@ -1,40 +1,49 @@
-<section class="px-6 py-16" id="about" aria-labelledby="about-h">
-  <div class="mx-auto max-w-5xl">
-    <h2 id="about-h" class="mb-6 text-3xl font-black dark:text-white md:text-4xl">About</h2>
+<!-- One screen from md up. On a phone the paragraph and the skills do not fit
+     one screen together, so each is a screen of its own there. -->
+<section class="band md:snap-screen md:px-6" id="about" aria-labelledby="about-h">
+  <div class="mx-auto w-full max-w-5xl">
+    <div class="max-md:snap-screen max-md:px-6">
+      <app-section-label index="01" />
+      <h2 id="about-h" class="mb-6 text-3xl font-black dark:text-white md:text-4xl">About</h2>
 
-    <p class="max-w-3xl text-xl leading-relaxed text-gray-700 dark:text-gray-200">
-      I’m a backend engineer in {{ site.locality }} with {{ years }}+ years in fintech and
-      real-time systems. Most of my work is in lending and credit decisioning, where a
-      workflow has to stay correct under concurrency. Alongside that I build live video
-      and WebRTC signalling in Go. I started full stack and still build Angular front
-      ends end to end;
-      <a
-        routerLink="/projects/lifeboard"
-        class="font-bold text-tertiary underline underline-offset-4"
-        >LifeBoard</a
-      >
-      is the clearest example.
-      @if (contest; as c) {
-        LeetCode {{ c.badge ?? 'contests' }}, top {{ c.topPercent }}% in contest rating.
-      }
-    </p>
+      <p class="max-w-3xl text-xl leading-relaxed text-gray-700 dark:text-gray-200">
+        I’m a backend engineer in {{ site.locality }} with {{ years }}+ years in fintech and
+        real-time systems. Most of my work is in lending and credit decisioning, where a workflow
+        has to stay correct under concurrency. Alongside that I build live video and WebRTC
+        signalling in Go. I started full stack and still build Angular front ends end to end;
+        <a
+          routerLink="/projects/lifeboard"
+          class="font-bold text-tertiary underline underline-offset-4"
+          >LifeBoard</a
+        >
+        is the clearest example.
+        @if (contest; as c) {
+          LeetCode {{ c.badge ?? "contests" }}, top {{ c.topPercent }}% in contest rating.
+        }
+      </p>
+    </div>
 
-    <h3 class="mb-5 mt-12 text-xl font-black dark:text-white">Skills</h3>
-    <dl class="grid gap-x-10 gap-y-4 sm:grid-cols-[9rem_1fr]">
-      @for (group of skillGroups; track group.name) {
-        <dt class="pt-1 text-lg font-bold text-gray-900 dark:text-white">{{ group.name }}</dt>
-        <dd>
-          <ul class="flex list-none flex-wrap gap-2">
-            @for (skill of group.skills; track skill) {
-              <li
-                class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-surface-elevated px-2.5 py-1 text-base font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
-              >
-                <app-tech-icon [name]="skill" />{{ skill }}
-              </li>
-            }
-          </ul>
-        </dd>
-      }
-    </dl>
+    <div class="max-md:snap-screen max-md:px-6">
+      <app-section-label class="md:hidden" index="01" text="About" />
+      <h3 class="mb-2 text-xl font-black dark:text-white md:mb-5 md:mt-10">Skills</h3>
+      <dl class="grid gap-x-10 gap-y-1 sm:grid-cols-[9rem_1fr] md:gap-y-4">
+        @for (group of skillGroups; track group.name) {
+          <dt class="text-base font-bold text-gray-900 dark:text-white md:pt-1 md:text-lg">
+            {{ group.name }}
+          </dt>
+          <dd>
+            <ul class="flex list-none flex-wrap gap-1.5 md:gap-2">
+              @for (skill of group.skills; track skill) {
+                <li
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-surface-elevated px-2 py-0.5 text-sm font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300 md:px-2.5 md:py-1 md:text-base"
+                >
+                  <app-tech-icon [name]="skill" />{{ skill }}
+                </li>
+              }
+            </ul>
+          </dd>
+        }
+      </dl>
+    </div>
   </div>
 </section>

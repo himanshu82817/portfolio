@@ -1,14 +1,27 @@
 @if (panels.length) {
-  <section class="px-6 py-16" id="activity" aria-labelledby="activity-h">
-    <div class="mx-auto max-w-5xl">
-      <h2 id="activity-h" class="mb-8 text-3xl font-black dark:text-white md:text-4xl">
-        Consistency
-      </h2>
-
-      <div class="grid gap-5 lg:grid-cols-2">
-        @for (panel of panels; track panel.name) {
+  <!-- One screen where the two cards sit side by side (lg up). Below that they
+       stack and are a screen each: the wrapper around a card is that screen, and
+       from lg it dissolves (`contents`) so the heading and the cards are laid out
+       directly by the grid. -->
+  <section class="band lg:snap-screen lg:px-6" id="activity" aria-labelledby="activity-h">
+    <div class="mx-auto grid w-full max-w-5xl lg:grid-cols-2 lg:gap-x-5">
+      @for (panel of panels; track panel.name; let first = $first) {
+        <div class="max-lg:snap-screen max-lg:px-6 lg:contents">
+          @if (first) {
+            <div class="lg:col-span-2">
+              <app-section-label index="03" />
+              <h2
+                id="activity-h"
+                class="mb-5 text-3xl font-black dark:text-white md:text-4xl lg:mb-8"
+              >
+                Consistency
+              </h2>
+            </div>
+          } @else {
+            <app-section-label class="lg:hidden" index="03" text="Consistency" />
+          }
           <article
-            class="rounded-[1.75rem] border border-gray-100 bg-surface-elevated p-7 shadow-elevation-1 dark:border-white/10"
+            class="rounded-[1.75rem] border border-gray-100 bg-surface-elevated p-5 shadow-elevation-1 dark:border-white/10 md:p-7"
           >
             <h3 class="text-xl font-black text-gray-900 dark:text-white">
               <a
@@ -16,11 +29,12 @@
                 target="_blank"
                 rel="me noopener noreferrer"
                 class="inline-flex items-center gap-2 underline decoration-tertiary underline-offset-4"
-                ><app-tech-icon [name]="panel.name" />{{ panel.name }}<span class="sr-only"> (opens in a new tab)</span></a
+                ><app-tech-icon [name]="panel.name" />{{ panel.name
+                }}<span class="sr-only"> (opens in a new tab)</span></a
               >
             </h3>
 
-            <p class="mt-3 text-lg text-gray-600 dark:text-gray-300">
+            <p class="mt-2 text-lg text-gray-600 dark:text-gray-300 md:mt-3">
               @if (panel.figure !== null) {
                 <span class="text-3xl font-black text-gray-900 dark:text-white">{{
                   panel.figure | number
@@ -31,7 +45,7 @@
             <!-- One picture, described once: 371 squares read out one by one would
                  help nobody. It scales to the card, so a phone needs no scrolling. -->
             <svg
-              class="mt-6 block h-auto w-full"
+              class="mt-4 block h-auto w-full md:mt-6"
               [attr.viewBox]="viewBox(panel.heatmap)"
               role="img"
               [attr.aria-label]="panel.description"
@@ -60,7 +74,7 @@
 
             @if (panel.stats.length) {
               <dl
-                class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-gray-200 pt-6 dark:border-white/10"
+                class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-gray-200 pt-4 dark:border-white/10 md:mt-6 md:gap-y-5 md:pt-6"
               >
                 @for (stat of panel.stats; track stat.label) {
                   <div>
@@ -81,7 +95,9 @@
             }
 
             @for (list of panel.lists; track list.label) {
-              <p class="mt-5 text-base font-bold text-gray-900 dark:text-white">{{ list.label }}</p>
+              <p class="mt-3 text-base font-bold text-gray-900 dark:text-white md:mt-5">
+                {{ list.label }}
+              </p>
               <ul class="mt-2 flex list-none flex-wrap gap-2">
                 @for (item of list.items; track item) {
                   <li
@@ -93,8 +109,8 @@
               </ul>
             }
           </article>
-        }
-      </div>
+        </div>
+      }
     </div>
   </section>
 }

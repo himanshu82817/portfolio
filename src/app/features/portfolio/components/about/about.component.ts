@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { SITE, yearsOfExperience } from '../../../../core/site.config';
 import { contestStanding } from '../../activity/activity.data';
+import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface SkillGroup {
@@ -14,7 +15,7 @@ interface SkillGroup {
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [RouterLink, TechIconComponent],
+  imports: [RouterLink, SectionLabelComponent, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './about.component.html',
 })

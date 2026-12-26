@@ -37,6 +37,22 @@
        and scroll padding both read it so the three can never drift apart. */
     --nav-clearance: 7rem;
 
+    /* Home page sections alternate between the bare page and this band: a deeper
+       wash of the same kraft, translucent so the backdrop still shows through it.
+       Alpha is part of the value, so these are used as rgb(var(--band)). */
+    --band: 140 100 50 / 0.16;
+    --band-edge: 90 60 20 / 0.16;
+
+    /* Height of the footer where it lies over the home page's last screen (see
+       "Home page screens" below). In rem, like the footer's own spacing, so the
+       two scale together with the visitor's font size. Rounded up: too much is
+       a little extra padding, too little would let the footer cover content. */
+    --home-footer: 13.5rem;
+
+    /* Height of a section heading (label and h2) where it sits above a screen
+       instead of inside one; see .snap-head. */
+    --screen-head: 7.5rem;
+
     color-scheme: light;
   }
 
@@ -58,6 +74,11 @@
 
     --surface: 5 6 15;                /* #05060F */
     --bg-hover: rgba(255, 255, 255, 0.1);
+
+    /* At night the band is the page lifted a step, not darkened: there is nothing
+       darker than the sky to go to. */
+    --band: 255 255 255 / 0.075;
+    --band-edge: 255 255 255 / 0.1;
 
     color-scheme: dark;
   }
@@ -116,6 +137,126 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Home page screens ----------------------------------------------------------
+   The home page is read one screen at a time: every section (or part of one)
+   fills the viewport, and scrolling always comes to rest on one of them.
+
+   This is native CSS scroll snapping on the page's own scroller, with no script
+   listening to the wheel, so keyboard, touch, trackpad and assistive technology
+   all scroll the way they do on any page. `mandatory` is what makes a scroll
+   released half way settle on a screen.
+
+   It can never trap a reader, because a screen is a MINIMUM height: content that
+   does not fit (a small phone, 200% zoom, a phone on its side) makes its screen
+   taller, and a snap area taller than the viewport scrolls freely inside itself
+   and only snaps at its edges.
+
+   Scoped with :has(app-home) so the long pages (case studies, posts) scroll
+   normally; no class has to be added or removed on navigation. */
+html:has(app-home) {
+  scroll-snap-type: y mandatory;
+  /* The other pages reserve the nav's height at the bottom of the scroller. Here
+     that would make the snapport shorter than a screen, and a screen taller than
+     the snapport may rest anywhere along the difference: the page would settle up
+     to a nav's height off. Each screen keeps its own content clear of the nav
+     instead (.snap-screen's bottom padding). */
+  scroll-padding-bottom: 0;
+}
+
+@layer utilities {
+  /* One screen. In `utilities` so it takes Tailwind's variants: a section that is
+     one screen on a desktop and two on a phone puts `md:snap-screen` on itself
+     and `max-md:snap-screen` on its parts. */
+  .snap-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* svh, the viewport with the phone's URL bar showing: the one height that
+       does not change while scrolling, so a screen never resizes under the
+       reader. (dvh would re-lay the page out every time the bar moves.) Plain vh
+       is the fallback for browsers without it. */
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-top: 1.5rem;
+    /* Content stops above the fixed nav pill, with a little air. */
+    padding-bottom: calc(var(--nav-clearance) + 0.75rem + env(safe-area-inset-bottom));
+    scroll-snap-align: start;
+  }
+
+  /* A screen whose section heading is a separate block directly above it (the
+     heading cannot always live inside the first screen's box). The heading block
+     is given a fixed height; the screen is that much shorter and its snap
+     position that much higher, so heading and screen together fill the viewport
+     and the heading is in view when the scroll settles. */
+  .snap-head {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: var(--screen-head);
+  }
+
+  .snap-screen-headed {
+    min-height: calc(100vh - var(--screen-head));
+    min-height: calc(100svh - var(--screen-head));
+    padding-top: 0;
+    scroll-margin-top: var(--screen-head);
+  }
+
+  /* The white card the home page's content sits on, as a utility so one element
+     can be the card on a phone (`max-md:sheet`) and another from md up. */
+  .sheet {
+    @apply rounded-[1.75rem] border border-gray-100 bg-surface-elevated shadow-elevation-1 dark:border-white/10;
+  }
+
+  /* The last screen also holds the site footer, which is laid over its bottom
+     edge (below); this keeps the screen's content above it. */
+  .snap-screen-last {
+    padding-bottom: calc(var(--home-footer) + 0.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* A section that sits on the band rather than on the bare page. */
+.band {
+  background-color: rgb(var(--band));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--band-edge)),
+    inset 0 -1px 0 rgb(var(--band-edge));
+}
+
+/* The footer belongs to the app shell, outside <main>, where it stays a page
+   landmark. On the home page it is laid over the bottom of the last screen, so
+   the page ends on a full screen (Contact with the footer under it) instead of a
+   short extra stop. Absolute against the app root, which is as tall as the page. */
+html:has(app-home) app-root {
+  display: block;
+  position: relative;
+}
+
+html:has(app-home) app-footer {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+}
+
+/* On a phone the full footer would take a third of that screen. Its mark and its
+   three links repeat what the Contact section directly above already offers, so
+   there it is the copyright line only. */
+@media (max-width: 767px) {
+  :root {
+    --home-footer: 10rem;
+  }
+
+  /* The attribute is there for specificity: an element-only selector would lose
+     to the footer's own padding utility. */
+  html:has(app-home) [data-site-footer] {
+    padding-top: 1rem;
+  }
+
+  html:has(app-home) app-footer [data-footer-extra] {
+    display: none;
   }
 }
 

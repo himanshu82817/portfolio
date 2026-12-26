@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { SITE } from '../../../../core/site.config';
+import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface Highlight {
@@ -26,19 +28,26 @@ interface Job {
 }
 
 /**
- * The Experience section of the home page: a plain list, newest first. Each role
- * is one card with the same shape — when and where on the left, what on the right.
- * The two current roles carry highlights; the earlier ones are a sentence each.
+ * The Experience section of the home page, newest first. Each role is one card
+ * with the same shape — when and where on the left, what on the right. The two
+ * current roles carry highlights; the earlier ones are a sentence each.
+ *
+ * The section is several of the home page's screens (see "Home page screens" in
+ * styles.css), because four roles do not fit one: a role with highlights has a
+ * screen to itself, and the short roles next to each other share one. On a phone
+ * every role has its own screen.
  */
 @Component({
   selector: 'app-experience',
   standalone: true,
-  imports: [RouterLink, TechIconComponent],
+  imports: [NgTemplateOutlet, RouterLink, SectionLabelComponent, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './experience.component.html',
 })
 export class ExperienceComponent {
   readonly site = SITE;
+
+  /** The roles as they are laid out from md up: one inner list per screen. */
 
   readonly experiences: readonly Job[] = [
     {
@@ -137,4 +146,30 @@ export class ExperienceComponent {
       tags: ['Node.js', 'SQL', 'RBAC', 'Angular'],
     },
   ];
+
+  /** The roles as they are laid out from md up: one inner list per screen. */
+  readonly screens = groupIntoScreens(this.experiences);
+}
+
+/**
+ * Splits the roles into screens: a role with highlights is a tall card and stands
+ * alone; consecutive roles without any are short enough to share a screen.
+ */
+export function groupIntoScreens<T extends { highlights: readonly unknown[] }>(
+  jobs: readonly T[]
+): T[][] {
+  const screens: T[][] = [];
+  let shortRun: T[] | null = null;
+  for (const job of jobs) {
+    if (job.highlights.length) {
+      screens.push([job]);
+      shortRun = null;
+    } else if (shortRun) {
+      shortRun.push(job);
+    } else {
+      shortRun = [job];
+      screens.push(shortRun);
+    }
+  }
+  return screens;
 }
