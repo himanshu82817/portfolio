@@ -1,102 +1,185 @@
-<section class="px-6 py-16" id="experience" aria-labelledby="experience-h">
-  <div class="mx-auto max-w-5xl">
-    <h2 id="experience-h" class="mb-8 text-3xl font-black dark:text-white md:text-4xl">
-      Experience
-    </h2>
+<!-- Not a screen itself: it holds several of them (see `screens`, and "Home page
+     screens" in styles.css).
 
-    <ol class="list-none space-y-5">
-      @for (job of experiences; track job.company) {
-        <li>
+     From md up, a screen is one role's card, or a run of short roles' cards.
+
+     On a phone a card with highlights is taller than the screen, so each role is
+     split into parts and each part is a screen there: first who, where and the
+     summary, then the highlights. The part wrappers are those phone screens, and
+     the boxes inside them are the phone's cards; from md up both dissolve
+     (`contents`) and their children are placed directly on the <article>'s grid,
+     which is then the card. One set of markup, so no text is written twice.
+
+     The numbered label repeats on every screen that does not show the heading.
+     There is no <ol> around the roles: a screen has to be one box, and a list
+     item cannot hold the section's heading. Each role is an <article> with an h3. -->
+<section id="experience" aria-labelledby="experience-h">
+  @for (screen of screens; track $index; let first = $first, lastScreen = $last) {
+    <!-- md:pb-*: room for the résumé link, which hangs below the last card. -->
+    <div class="px-6 md:snap-screen" [class.md:!pb-40]="lastScreen && site.resumeUrl">
+      <div class="mx-auto w-full max-w-5xl">
+        @if (first) {
+          <!-- snap-head: on a phone this block has a fixed height, and the first
+               role's screen is that much shorter and snaps that much higher, so
+               the two together are exactly one screen. -->
+          <div class="max-md:snap-head">
+            <app-section-label index="02" />
+            <h2
+              id="experience-h"
+              class="mb-3 text-3xl font-black dark:text-white md:mb-6 md:text-4xl"
+            >
+              Experience
+            </h2>
+          </div>
+        } @else {
+          <app-section-label class="max-md:hidden" index="02" text="Experience" />
+        }
+
+        @for (job of screen; track job.company; let firstJob = $first, lastJob = $last) {
           <article
-            class="grid gap-x-10 gap-y-4 rounded-[1.75rem] border border-gray-100 bg-surface-elevated p-7 shadow-elevation-1 dark:border-white/10 md:grid-cols-[13rem_1fr] md:p-8"
+            class="relative md:grid md:grid-cols-[13rem_1fr] md:gap-x-10 md:p-6 md:sheet"
+            [class.md:mt-5]="!firstJob"
           >
-            <!-- When and where. A narrow column on wide screens, so the eye can run
-                 down the dates without reading a single card. -->
-            <div>
-              <p class="text-lg font-bold text-gray-900 dark:text-white">
-                {{ job.period }}
-              </p>
-              <p class="mt-1 text-base text-gray-600 dark:text-gray-400">{{ job.terms }}</p>
-              @if (job.current) {
-                <p
-                  class="mt-3 inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-800 dark:bg-green-500/15 dark:text-green-300"
-                >
-                  <span class="size-2 rounded-full bg-current" aria-hidden="true"></span>
-                  Current
-                </p>
+            <!-- Part one: when, where, what the job was, and its technologies. -->
+            <div
+              class="max-md:snap-screen md:contents"
+              [class.max-md:snap-screen-headed]="first && firstJob"
+            >
+              @if (!(first && firstJob)) {
+                <app-section-label class="md:hidden" index="02" text="Experience" />
               }
-            </div>
-
-            <div class="min-w-0">
-              <h3 class="text-2xl font-black leading-tight text-gray-900 dark:text-white">
-                {{ job.role }}
-              </h3>
-              <p class="mt-1 text-xl font-bold text-tertiary">{{ job.company }}</p>
-
-              <p class="mt-3 text-lg leading-relaxed text-gray-700 dark:text-gray-200">
-                {{ job.summary }}
-              </p>
-
-              @if (job.highlights.length) {
-              <ul class="mt-5 list-none space-y-3 border-t border-gray-200 pt-5 dark:border-white/10">
-                @for (item of job.highlights; track item.lead) {
-                  <li class="grid gap-x-6 gap-y-1 sm:grid-cols-[11rem_1fr]">
-                    <span class="text-lg font-bold text-gray-900 dark:text-white">{{
-                      item.lead
-                    }}</span>
-                    <span class="text-lg leading-relaxed text-gray-600 dark:text-gray-300">{{
-                      item.detail
-                    }}</span>
-                  </li>
-                }
-              </ul>
-              }
-
-              <ul class="mt-5 flex list-none flex-wrap gap-2" aria-label="Technologies">
-                @for (tag of job.tags; track tag) {
-                  <li
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-sm font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
-                  >
-                    <app-tech-icon [name]="tag" />{{ tag }}
-                  </li>
-                }
-              </ul>
-
-              @if (job.caseStudies; as studies) {
-                <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-lg">
-                  <span class="text-gray-600 dark:text-gray-400">Case studies:</span>
-                  @for (study of studies; track study.slug) {
-                    <a
-                      [routerLink]="['/projects', study.slug]"
-                      class="inline-flex items-center gap-1 font-bold text-tertiary underline underline-offset-4"
+              <div class="max-md:p-5 max-md:sheet md:contents">
+                <!-- When and where. A narrow column on wide screens, so the eye can
+                     run down the dates without reading a single card. -->
+                <div class="md:col-start-1 md:row-span-4 md:row-start-1">
+                  <p class="text-lg font-bold text-gray-900 dark:text-white">
+                    {{ job.period }}
+                  </p>
+                  <p class="mt-1 text-base text-gray-600 dark:text-gray-400">{{ job.terms }}</p>
+                  @if (job.current) {
+                    <p
+                      class="mt-3 inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-800 dark:bg-green-500/15 dark:text-green-300"
                     >
-                      {{ study.label }}
-                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
-                        >arrow_forward</span
-                      >
-                    </a>
+                      <span class="size-2 rounded-full bg-current" aria-hidden="true"></span>
+                      Current
+                    </p>
                   }
-                </p>
+                </div>
+
+                <div class="min-w-0 max-md:mt-4 md:col-start-2 md:row-start-1">
+                  <h3 class="text-2xl font-black leading-tight text-gray-900 dark:text-white">
+                    {{ job.role }}
+                  </h3>
+                  <p class="mt-1 text-xl font-bold text-tertiary">{{ job.company }}</p>
+
+                  <p class="mt-3 text-lg leading-relaxed text-gray-700 dark:text-gray-200">
+                    {{ job.summary }}
+                  </p>
+                </div>
+
+                <!-- After the highlights on a wide screen (row 3); in part one on a
+                     phone, where part two has no room for them. -->
+                <ul
+                  class="mt-4 flex min-w-0 list-none flex-wrap gap-2 md:col-start-2 md:row-start-3"
+                  aria-label="Technologies"
+                >
+                  @for (tag of job.tags; track tag) {
+                    <li
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-sm font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
+                    >
+                      <app-tech-icon [name]="tag" />{{ tag }}
+                    </li>
+                  }
+                </ul>
+
+                @if (!job.highlights.length) {
+                  <ng-container *ngTemplateOutlet="studies; context: { $implicit: job }" />
+                }
+              </div>
+              @if (!job.highlights.length && lastScreen && lastJob) {
+                <ng-container *ngTemplateOutlet="resume" />
               }
             </div>
-          </article>
-        </li>
-      }
-    </ol>
 
-    @if (site.resumeUrl) {
-      <p class="mt-8 text-lg">
-        <a
-          [href]="site.resumeUrl"
-          target="_blank"
-          rel="noopener"
-          class="inline-flex items-center gap-2 font-bold text-tertiary underline underline-offset-4"
-        >
-          Read the résumé
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
-          <span class="sr-only">(PDF, opens in a new tab)</span>
-        </a>
-      </p>
-    }
-  </div>
+            <!-- Part two: the highlights, and where to read more. -->
+            @if (job.highlights.length) {
+              <div class="max-md:snap-screen md:contents">
+                <app-section-label class="md:hidden" index="02" text="Experience" />
+                <div class="max-md:p-5 max-md:sheet md:contents">
+                  <!-- On a phone this screen no longer shows the role above it. -->
+                  <p
+                    class="mb-3 text-base font-bold text-gray-900 dark:text-white md:hidden"
+                    aria-hidden="true"
+                  >
+                    {{ job.role }} · <span class="text-tertiary">{{ job.company }}</span>
+                  </p>
+                  <ul
+                    class="min-w-0 list-none space-y-3 border-gray-200 dark:border-white/10 md:col-start-2 md:row-start-2 md:mt-4 md:border-t md:pt-4"
+                  >
+                    @for (item of job.highlights; track item.lead) {
+                      <li class="grid gap-x-6 gap-y-0.5 sm:grid-cols-[11rem_1fr]">
+                        <span
+                          class="text-base font-bold text-gray-900 dark:text-white md:text-lg"
+                          >{{ item.lead }}</span
+                        >
+                        <span
+                          class="text-base leading-snug text-gray-600 dark:text-gray-300 md:text-lg md:leading-relaxed"
+                          >{{ item.detail }}</span
+                        >
+                      </li>
+                    }
+                  </ul>
+                  <ng-container *ngTemplateOutlet="studies; context: { $implicit: job }" />
+                </div>
+                @if (lastScreen && lastJob) {
+                  <ng-container *ngTemplateOutlet="resume" />
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+    </div>
+  }
 </section>
+
+<ng-template #studies let-job>
+  @if (job.caseStudies; as studies) {
+    <p
+      class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-lg md:col-start-2 md:row-start-4 md:mt-5"
+    >
+      <span class="text-gray-600 dark:text-gray-400">Case studies:</span>
+      @for (study of studies; track study.slug) {
+        <a
+          [routerLink]="['/projects', study.slug]"
+          class="inline-flex items-center gap-1 font-bold text-tertiary underline underline-offset-4"
+        >
+          {{ study.label }}
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
+            >arrow_forward</span
+          >
+        </a>
+      }
+    </p>
+  }
+</ng-template>
+
+<!-- Rendered inside the last role's last part, so that on a phone it is on that
+     screen and not stranded between two snap points, where nobody could stop on
+     it. From md up it hangs just below the last card. -->
+<ng-template #resume>
+  @if (site.resumeUrl) {
+    <p class="mt-4 text-lg md:absolute md:left-0 md:top-full md:mt-6">
+      <a
+        [href]="site.resumeUrl"
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 font-bold text-tertiary underline underline-offset-4"
+      >
+        Read the résumé
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+        <span class="sr-only">(PDF, opens in a new tab)</span>
+      </a>
+    </p>
+  }
+</ng-template>

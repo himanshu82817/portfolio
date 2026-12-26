@@ -5,6 +5,7 @@ import { SITE } from '../../../core/site.config';
 import { GITHUB, GithubData, LEETCODE, LeetcodeData } from './activity.data';
 import { calendarStats } from './calendar-stats';
 import { Heatmap, buildHeatmap, submissionLevel } from './heatmap';
+import { SectionLabelComponent } from '../../../shared/components/section-label/section-label.component';
 import { TechIconComponent } from '../../../shared/tech/tech-icon.component';
 
 /** One figure in a card's grid: "Longest streak — 12 days". */
@@ -59,7 +60,7 @@ const longDate = (iso: string) =>
 @Component({
   selector: 'app-activity',
   standalone: true,
-  imports: [DecimalPipe, TechIconComponent],
+  imports: [DecimalPipe, SectionLabelComponent, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './activity.component.html',
 })

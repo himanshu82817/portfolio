@@ -3,27 +3,47 @@
 <app-experience />
 <app-activity />
 
-<section class="px-6 py-16" id="work" aria-labelledby="work-h">
-  <div class="mx-auto max-w-5xl">
-    <h2 id="work-h" class="mb-8 text-3xl font-black dark:text-white md:text-4xl">
+<!-- Every section below the hero is one or more of the page's screens, and they
+     alternate between the bare page and the band so neighbours never look alike:
+     About (band), Experience, Consistency (band), Selected work, Contact (band).
+     See "Home page screens" in styles.css. -->
+<section class="snap-screen px-6" id="work" aria-labelledby="work-h">
+  <div class="mx-auto w-full max-w-5xl">
+    <app-section-label index="04" />
+    <h2 id="work-h" class="mb-4 text-3xl font-black dark:text-white md:mb-8 md:text-4xl">
       Selected work
     </h2>
 
-    <ul class="grid list-none gap-5 md:grid-cols-3">
+    <ul class="grid list-none gap-3 md:grid-cols-3 md:gap-5">
       @for (item of work; track item.slug) {
         <li>
           <a
             [routerLink]="['/projects', item.slug]"
-            class="group flex h-full flex-col rounded-[1.75rem] border border-gray-100 bg-surface-elevated p-7 shadow-elevation-1 transition-shadow duration-300 hover:shadow-elevation-2 dark:border-white/10"
+            class="group flex h-full flex-col rounded-[1.75rem] border border-gray-100 bg-surface-elevated p-4 shadow-elevation-1 transition-shadow md:p-7 duration-300 hover:shadow-elevation-2 dark:border-white/10"
           >
-            <span class="text-sm font-bold text-gray-600 dark:text-gray-400">{{ item.kind }}</span>
-            <span class="mt-2 text-2xl font-black text-gray-900 dark:text-white">{{
-              item.title
-            }}</span>
-            <span class="mt-3 text-lg leading-relaxed text-gray-600 dark:text-gray-300">{{
-              item.summary
-            }}</span>
-            <span class="mt-4 flex flex-wrap gap-2">
+            <span
+              class="flex items-center justify-between text-sm font-bold text-gray-600 dark:text-gray-400"
+            >
+              {{ item.kind }}
+              <!-- The phone's stand-in for the "Read the case study" line below,
+                   which is there for screen readers only at that width. -->
+              <span
+                class="material-symbols-outlined text-[18px] text-tertiary md:hidden"
+                aria-hidden="true"
+                >arrow_forward</span
+              >
+            </span>
+            <span
+              class="mt-1 text-xl font-black text-gray-900 dark:text-white md:mt-2 md:text-2xl"
+              >{{ item.title }}</span
+            >
+            <span
+              class="mt-1.5 text-base leading-snug text-gray-600 dark:text-gray-300 md:mt-3 md:text-lg md:leading-relaxed"
+              >{{ item.summary }}</span
+            >
+            <!-- Not on a phone: three cards with their chips do not fit one screen
+                 there, and the case study itself lists its stack. -->
+            <span class="mt-4 flex flex-wrap gap-2 max-md:hidden">
               @for (tech of item.tech; track tech) {
                 <span
                   class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-sm font-semibold text-gray-700 dark:border-white/10 dark:text-gray-300"
@@ -33,7 +53,7 @@
               }
             </span>
             <span
-              class="mt-auto inline-flex items-center gap-1 pt-5 font-bold text-tertiary underline underline-offset-4"
+              class="mt-auto inline-flex items-center gap-1 pt-2 font-bold max-md:sr-only md:pt-5 text-tertiary underline underline-offset-4"
             >
               Read the case study
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
@@ -45,7 +65,7 @@
       }
     </ul>
 
-    <p class="mt-8 text-lg">
+    <p class="mt-3 text-lg md:mt-8">
       <a
         routerLink="/projects"
         class="inline-flex items-center gap-2 font-bold text-tertiary underline underline-offset-4"

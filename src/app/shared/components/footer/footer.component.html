@@ -1,13 +1,16 @@
 <!-- pb reserves room for the fixed bottom nav (--nav-clearance) plus the iOS
      safe area, so the copyright line is never sitting under the nav pill. -->
 <footer
+  data-site-footer
   class="border-t border-gray-200/60 dark:border-white/10 bg-white/50 dark:bg-black/20 px-6 pt-12 backdrop-blur-sm transition-colors"
   style="padding-bottom: calc(var(--nav-clearance) + env(safe-area-inset-bottom))"
 >
   <div
     class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-10 md:justify-between md:gap-6"
   >
-    <div class="flex items-center gap-3">
+    <!-- data-footer-extra: left out on the home page on a phone; see "Home page
+         screens" in styles.css. -->
+    <div class="flex items-center gap-3" data-footer-extra>
       <span
         class="flex size-10 rotate-3 items-center justify-center rounded-xl bg-black dark:bg-white text-xl font-bold text-white dark:text-black transition-colors"
         aria-hidden="true"
@@ -16,7 +19,7 @@
       <span class="text-lg font-bold dark:text-white">{{ site.shortName }}</span>
     </div>
 
-    <ul class="flex list-none gap-4">
+    <ul class="flex list-none gap-4" data-footer-extra>
       <li>
         <a
           [href]="site.social.linkedin"

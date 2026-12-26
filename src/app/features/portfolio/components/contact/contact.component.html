@@ -1,19 +1,20 @@
-<section class="px-6 py-16" id="contact" aria-labelledby="contact-h">
-  <div class="mx-auto max-w-5xl">
+<!-- The last screen. The site footer is laid over its bottom edge (see "Home page
+     screens" in styles.css), which is what snap-screen-last leaves room for. -->
+<section class="band snap-screen snap-screen-last px-6" id="contact" aria-labelledby="contact-h">
+  <div class="mx-auto w-full max-w-5xl">
+    <app-section-label index="05" />
     <div
-      class="rounded-[2rem] border border-transparent bg-secondary-container p-8 dark:border-white/10 md:p-12"
+      class="rounded-[2rem] border border-transparent bg-secondary-container p-6 dark:border-white/10 md:p-12"
     >
-      <h2 id="contact-h" class="mb-4 text-3xl font-black dark:text-white md:text-4xl">
-        Contact
-      </h2>
+      <h2 id="contact-h" class="mb-4 text-3xl font-black dark:text-white md:text-4xl">Contact</h2>
       <p class="max-w-2xl text-xl leading-relaxed text-gray-700 dark:text-gray-200">
-        Email is the quickest way to reach me. I’m based in {{ site.locality }} (IST) and
-        usually reply within a couple of days.
+        Email is the quickest way to reach me. I’m based in
+        {{ site.locality }} (IST) and usually reply within a couple of days.
       </p>
 
       <!-- Plain text links, not inside .no-select: the email and phone number are the
            two things a recruiter most needs to be able to select and copy. -->
-      <ul class="mt-8 grid list-none gap-4 sm:grid-cols-2">
+      <ul class="mt-5 grid list-none gap-3 sm:grid-cols-2 md:mt-8 md:gap-4">
         <li>
           <a
             [href]="'mailto:' + site.email"
@@ -44,20 +45,24 @@
         </li>
       </ul>
 
-      <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg">
+      <p class="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-lg md:mt-8">
         <a
           [href]="site.social.linkedin"
           target="_blank"
           rel="me noopener noreferrer"
           class="inline-flex items-center gap-2 font-bold text-gray-900 underline underline-offset-4 dark:text-white"
-          ><app-tech-icon name="LinkedIn" />LinkedIn<span class="sr-only"> (opens in a new tab)</span></a
+          ><app-tech-icon name="LinkedIn" />LinkedIn<span class="sr-only">
+            (opens in a new tab)</span
+          ></a
         >
         <a
           [href]="site.social.github"
           target="_blank"
           rel="me noopener noreferrer"
           class="inline-flex items-center gap-2 font-bold text-gray-900 underline underline-offset-4 dark:text-white"
-          ><app-tech-icon name="GitHub" />GitHub<span class="sr-only"> (opens in a new tab)</span></a
+          ><app-tech-icon name="GitHub" />GitHub<span class="sr-only">
+            (opens in a new tab)</span
+          ></a
         >
         @if (site.resumeUrl) {
           <a

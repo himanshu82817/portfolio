@@ -58,6 +58,40 @@ sudo nginx -t && sudo systemctl reload nginx
 The deploy also writes a `404.html` copy of `index.html`, which covers static hosts
 that use that convention instead.
 
+### Home page screens
+
+The home page is read one screen at a time: each section fills the viewport, looks
+different from its neighbours, and scrolling always comes to rest on a screen. All of
+it is CSS — the "Home page screens" block in `src/styles.css` — with no script
+listening to the scroll.
+
+- **Snapping** is `scroll-snap-type: y mandatory` on the page, scoped to the home page
+  with `html:has(app-home)`. An element becomes a screen with the `snap-screen`
+  utility, which takes Tailwind variants: a section that is one screen on a desktop
+  and two on a phone has `md:snap-screen` on itself and `max-md:snap-screen` on its
+  parts.
+- **A screen is a minimum height (`100svh`), never a fixed one.** Content that does not
+  fit — a very small phone, zoomed text, a phone on its side — makes its screen taller,
+  and a screen taller than the viewport scrolls freely inside itself. Nothing is ever
+  clipped or unreachable. `svh` is the height with the phone's URL bar showing, so a
+  screen never resizes while scrolling.
+- **How the sections split.** Desktop is 8 screens: hero, About, Experience × 3 (a role
+  with highlights has its own, the short earlier roles share one — `groupIntoScreens`),
+  Consistency, Selected work, Contact. A phone is 13: About and Skills separate, each
+  long role in two parts, every role on its own, GitHub and LeetCode separate.
+- **Everything with text must be inside a screen.** Anything placed between two screens
+  can never be scrolled to rest. That is why the résumé link in Experience is rendered
+  inside the last role, and why a unit test checks for strays.
+- **The footer** stays in the app shell but is laid over the bottom of the last screen
+  on the home page, so the page ends on a full screen. `--home-footer` is its height;
+  on a phone it is reduced to the copyright line there.
+- **Distinct sections.** Alternate sections carry the `band` class (`--band`, a
+  translucent tone per theme), and each has a small numbered `<app-section-label>`,
+  which repeats with the section's name on screens that do not show its heading.
+- **Adding a section:** give it `snap-screen` (and `band` if its neighbours are bare),
+  keep its content clear of the nav with the utility's own padding, and check it at
+  1280×720 and on a phone; if it does not fit, split it rather than shrink the text.
+
 ### Technology logos
 
 Wherever the site names a platform, tool or language — skills, experience tags, the
@@ -89,7 +123,8 @@ likely to change; `npm run test:scripts` covers both parsers.
 
 ### Pages, prerendering and search
 
-The site is one home page (hero, about, experience, selected work, contact) plus
+The site is one home page (hero, about, experience, consistency, selected work,
+contact — see [Home page screens](#home-page-screens)) plus
 `/projects`, one page per case study and, once a post is published, `/writing`.
 `/about`, `/experience` and `/contact` redirect to the matching section of the home
 page.
@@ -240,7 +275,7 @@ disagree.
 
 Unit tests run in headless Chrome via Karma + Jasmine. They cover the theme service's
 persistence and OS-preference behaviour, the per-page search metadata, the home page's
-heading structure, the navbar's accessibility contract (accessible names,
+heading structure and how Experience is split into screens, the navbar's accessibility contract (accessible names,
 `aria-current`, decorative icons hidden), and the derived years-of-experience
 calculation.
 

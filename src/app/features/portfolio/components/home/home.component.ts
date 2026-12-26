@@ -6,6 +6,7 @@ import { AboutComponent } from '../about/about.component';
 import { ContactComponent } from '../contact/contact.component';
 import { ExperienceComponent } from '../experience/experience.component';
 import { HeroComponent } from '../hero/hero.component';
+import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 /** A case study as it is listed on the home page: enough to decide whether to open it. */
@@ -72,6 +73,7 @@ export const FEATURED_WORK: readonly FeaturedWork[] = [
     ExperienceComponent,
     ActivityComponent,
     ContactComponent,
+    SectionLabelComponent,
     TechIconComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
