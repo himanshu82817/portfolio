@@ -1,36 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { ExperienceComponent, groupIntoScreens } from './experience.component';
-
-describe('groupIntoScreens', () => {
-  const long = (name: string) => ({ name, highlights: ['one'] });
-  const short = (name: string) => ({ name, highlights: [] });
-  const names = (screens: { name: string }[][]) => screens.map(s => s.map(j => j.name));
-
-  it('gives a role with highlights a screen of its own', () => {
-    expect(names(groupIntoScreens([long('a'), long('b')]))).toEqual([['a'], ['b']]);
-  });
-
-  it('lets short roles that follow each other share a screen', () => {
-    expect(names(groupIntoScreens([long('a'), short('b'), short('c')]))).toEqual([
-      ['a'],
-      ['b', 'c'],
-    ]);
-  });
-
-  it('keeps the order: short roles either side of a long one do not merge', () => {
-    expect(names(groupIntoScreens([short('a'), long('b'), short('c')]))).toEqual([
-      ['a'],
-      ['b'],
-      ['c'],
-    ]);
-  });
-});
+import { ExperienceComponent } from './experience.component';
 
 describe('ExperienceComponent', () => {
   let fixture: ComponentFixture<ExperienceComponent>;
   let el: HTMLElement;
+  const items = () => Array.from(el.querySelectorAll('details'));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -42,24 +18,52 @@ describe('ExperienceComponent', () => {
     el = fixture.nativeElement;
   });
 
-  it('renders every role exactly once, however the screens are split', () => {
-    const roles = Array.from(el.querySelectorAll('article h3')).map(h => h.textContent!.trim());
-    expect(roles).toEqual(fixture.componentInstance.experiences.map(job => job.role));
+  it('renders every role once, in order, each with its heading in the summary', () => {
+    const roles = items().map(d => d.querySelector('summary h3')!.textContent!);
+    const jobs = fixture.componentInstance.experiences;
+    expect(roles.length).toBe(jobs.length);
+    jobs.forEach((job, i) => {
+      expect(roles[i]).toContain(job.role);
+      expect(roles[i]).toContain(job.company);
+    });
   });
 
-  it('keeps every piece of content inside a screen', () => {
-    // With mandatory snapping, anything between two screens can never be scrolled
-    // to rest: every element with text must sit inside one, or be the heading
-    // block that the first screen's snap position makes room for.
-    const strays = Array.from(el.querySelectorAll('p, li, h3, a')).filter(
-      node => !node.closest('[class*="snap-screen"], [class*="snap-head"]')
-    );
-    expect(strays.map(node => node.textContent!.trim().slice(0, 30))).toEqual([]);
+  it('keeps a closed role\'s text in the document, for search and find-in-page', () => {
+    fixture.componentInstance.open.set(null);
+    fixture.detectChanges();
+    for (const job of fixture.componentInstance.experiences) {
+      expect(el.textContent).toContain(job.summary);
+    }
   });
 
-  it('hides the repeated section labels from assistive technology', () => {
-    const labels = el.querySelectorAll('app-section-label');
-    expect(labels.length).toBeGreaterThan(1);
-    labels.forEach(label => expect(label.getAttribute('aria-hidden')).toBe('true'));
+  it('puts the roles in one exclusive group, so the browser opens one at a time', () => {
+    const names = new Set(items().map(d => d.getAttribute('name')));
+    expect(names.size).toBe(1);
+    expect([...names][0]).toBeTruthy();
+  });
+
+  it('shows at most one role open, following the open signal', () => {
+    fixture.componentInstance.open.set(1);
+    fixture.detectChanges();
+    expect(items().map(d => d.open)).toEqual([false, true, false, false]);
+  });
+
+  it('follows the browser when a role is opened or closed there', () => {
+    const component = fixture.componentInstance;
+    component.open.set(0);
+    const [first, second] = items();
+
+    second.open = true;
+    component.onToggle(1, { target: second } as unknown as Event);
+    expect(component.open()).toBe(1);
+
+    // The browser closes the previous one and reports it; that must not undo it.
+    first.open = false;
+    component.onToggle(0, { target: first } as unknown as Event);
+    expect(component.open()).toBe(1);
+
+    second.open = false;
+    component.onToggle(1, { target: second } as unknown as Event);
+    expect(component.open()).toBeNull();
   });
 });

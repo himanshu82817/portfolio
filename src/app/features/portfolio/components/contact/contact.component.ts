@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { SITE } from '../../../../core/site.config';
-import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 /**
@@ -14,7 +13,7 @@ import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [SectionLabelComponent, TechIconComponent],
+  imports: [TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contact.component.html',
 })

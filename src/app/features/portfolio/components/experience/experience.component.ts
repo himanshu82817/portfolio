@@ -1,9 +1,8 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { SITE } from '../../../../core/site.config';
-import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { TechIconComponent } from '../../../../shared/tech/tech-icon.component';
 
 interface Highlight {
@@ -28,24 +27,49 @@ interface Job {
 }
 
 /**
- * The Experience section of the home page, newest first. Each role is one card
- * with the same shape — when and where on the left, what on the right. The two
- * current roles carry highlights; the earlier ones are a sentence each.
- *
- * The section is several of the home page's screens (see "Home page screens" in
- * styles.css), because four roles do not fit one: a role with highlights has a
- * screen to itself, and the short roles next to each other share one. On a phone
- * every role has its own screen.
+ * The Experience section of the home page: a timeline, newest first, with one
+ * role open at a time. A closed role shows when, where, the title and the
+ * company; opening it adds the summary, the highlights, the technologies and its
+ * case studies. That is what lets the whole career be one of the home page's
+ * screens (see "Home page screens" in styles.css).
  */
 @Component({
   selector: 'app-experience',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, SectionLabelComponent, TechIconComponent],
+  imports: [RouterLink, TechIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './experience.component.html',
 })
 export class ExperienceComponent {
   readonly site = SITE;
+
+  /**
+   * Which role is open, by position; null when all are closed.
+   *
+   * The newest role starts open wherever an open role still leaves the section
+   * on one screen: from the md width up, and in the prerendered HTML. On a phone an
+   * open role is taller than the screen, so there the timeline starts closed —
+   * four rows that fit — and the reader opens what they want; the section then
+   * grows and scrolls inside itself.
+   */
+  readonly open = signal<number | null>(
+    !isPlatformBrowser(inject(PLATFORM_ID)) || window.matchMedia('(min-width: 768px)').matches
+      ? 0
+      : null
+  );
+
+  /**
+   * Keeps `open` in step with the browser, which is what actually opens and
+   * closes a <details> (and closes the others in the group). Without this the
+   * next render would push a stale state back onto the elements.
+   */
+  onToggle(index: number, event: Event): void {
+    if ((event.target as HTMLDetailsElement).open) {
+      this.open.set(index);
+    } else if (this.open() === index) {
+      this.open.set(null);
+    }
+  }
 
   /** The roles as they are laid out from md up: one inner list per screen. */
 
@@ -146,30 +170,4 @@ export class ExperienceComponent {
       tags: ['Node.js', 'SQL', 'RBAC', 'Angular'],
     },
   ];
-
-  /** The roles as they are laid out from md up: one inner list per screen. */
-  readonly screens = groupIntoScreens(this.experiences);
-}
-
-/**
- * Splits the roles into screens: a role with highlights is a tall card and stands
- * alone; consecutive roles without any are short enough to share a screen.
- */
-export function groupIntoScreens<T extends { highlights: readonly unknown[] }>(
-  jobs: readonly T[]
-): T[][] {
-  const screens: T[][] = [];
-  let shortRun: T[] | null = null;
-  for (const job of jobs) {
-    if (job.highlights.length) {
-      screens.push([job]);
-      shortRun = null;
-    } else if (shortRun) {
-      shortRun.push(job);
-    } else {
-      shortRun = [job];
-      screens.push(shortRun);
-    }
-  }
-  return screens;
 }

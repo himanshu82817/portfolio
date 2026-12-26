@@ -60,10 +60,10 @@ that use that convention instead.
 
 ### Home page screens
 
-The home page is read one screen at a time: each section fills the viewport, looks
-different from its neighbours, and scrolling always comes to rest on a screen. All of
-it is CSS — the "Home page screens" block in `src/styles.css` — with no script
-listening to the scroll.
+The home page is read one screen at a time: each section fills the viewport and
+scrolling always comes to rest on a screen. All of it is CSS — the "Home page screens"
+block in `src/styles.css` — with no script listening to the scroll. The sections share
+the one page ground; nothing marks them apart but the space of a full screen each.
 
 - **Snapping** is `scroll-snap-type: y mandatory` on the page, scoped to the home page
   with `html:has(app-home)`. An element becomes a screen with the `snap-screen`
@@ -75,21 +75,28 @@ listening to the scroll.
   and a screen taller than the viewport scrolls freely inside itself. Nothing is ever
   clipped or unreachable. `svh` is the height with the phone's URL bar showing, so a
   screen never resizes while scrolling.
-- **How the sections split.** Desktop is 8 screens: hero, About, Experience × 3 (a role
-  with highlights has its own, the short earlier roles share one — `groupIntoScreens`),
-  Consistency, Selected work, Contact. A phone is 13: About and Skills separate, each
-  long role in two parts, every role on its own, GitHub and LeetCode separate.
+- **How the sections split.** A wide screen is 6 screens, one per section: hero,
+  About, Experience, Consistency, Selected work, Contact. A phone is 8: About and
+  Skills are separate there, and so are the GitHub and LeetCode cards.
+- **Experience is a timeline with one role open at a time**, which is how four roles
+  share one screen. Each role is a native `<details>` in one `name` group, so the
+  browser keeps it to one open and it works from the keyboard and before the script
+  loads; a closed role's text is still in the HTML. The newest role starts open from
+  the `md` width up. On a phone the timeline starts closed (four rows that fit); an
+  opened role is taller than the screen there, so the section grows and scrolls
+  inside itself.
+- **Short, wide viewports.** `lg:short:` (a variant added in `tailwind.config.js`,
+  `max-height: 800px`) tightens Experience's rows so it still fits a 720px-tall
+  laptop.
 - **Everything with text must be inside a screen.** Anything placed between two screens
-  can never be scrolled to rest. That is why the résumé link in Experience is rendered
-  inside the last role, and why a unit test checks for strays.
+  can never be scrolled to rest.
 - **The footer** stays in the app shell but is laid over the bottom of the last screen
   on the home page, so the page ends on a full screen. `--home-footer` is its height;
   on a phone it is reduced to the copyright line there.
-- **Distinct sections.** Alternate sections carry the `band` class (`--band`, a
-  translucent tone per theme), and each has a small numbered `<app-section-label>`,
-  which repeats with the section's name on screens that do not show its heading.
-- **Adding a section:** give it `snap-screen` (and `band` if its neighbours are bare),
-  keep its content clear of the nav with the utility's own padding, and check it at
+- **Labels.** A screen that continues a section without showing its heading (Skills
+  on a phone, the LeetCode card) starts with a small `<app-section-label>`
+  naming the section. No numbers, and none on a section's first screen.
+- **Adding a section:** give it `snap-screen`, keep its content clear of the nav with the utility's own padding, and check it at
   1280×720 and on a phone; if it does not fit, split it rather than shrink the text.
 
 ### Technology logos
@@ -275,7 +282,7 @@ disagree.
 
 Unit tests run in headless Chrome via Karma + Jasmine. They cover the theme service's
 persistence and OS-preference behaviour, the per-page search metadata, the home page's
-heading structure and how Experience is split into screens, the navbar's accessibility contract (accessible names,
+heading structure, the Experience timeline's one-open-at-a-time behaviour, the navbar's accessibility contract (accessible names,
 `aria-current`, decorative icons hidden), and the derived years-of-experience
 calculation.
 
